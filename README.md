@@ -1,0 +1,71 @@
+# Iron Log
+
+A gym tracker with a real backend: workout logging, templates, progress charts,
+a weekly exercise plan, and two-way Google Calendar sync.
+
+## What's in here
+
+- `public/app.html` — the whole front-end (vanilla JS, no build step for the UI itself)
+- `pages/api/storage.js` — generic key/value storage backing the app (replaces localStorage)
+- `pages/api/auth/google/*` — Google OAuth login flow
+- `pages/api/calendar/*` — manual sync trigger + connection status
+- `pages/api/cron/sync.js` — the same sync logic, triggered on a schedule
+- `lib/` — shared helpers (KV storage, Google API calls, sync logic)
+- `vercel.json` — cron schedule (twice daily, tuned for SAST / UTC+2 — adjust if you're elsewhere)
+
+## Setup
+
+### 1. Deploy it somewhere
+This is a Next.js app. The easiest path is Vercel:
+```
+npm i -g vercel
+vercel --prod
+```
+(or connect the repo in the Vercel dashboard). Note the URL you get, e.g. `https://iron-log-yourname.vercel.app`.
+
+### 2. Add storage (Vercel KV)
+In your Vercel project → **Storage** tab → create a KV database → connect it to this project.
+This automatically adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` as environment variables —
+nothing to copy by hand.
+
+### 3. Create Google OAuth credentials
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) → create a project (or use an existing one).
+2. **APIs & Services → Library** → enable the **Google Calendar API**.
+3. **APIs & Services → OAuth consent screen** → User type "External" is fine for personal use.
+   Add your own Google account as a test user.
+4. **APIs & Services → Credentials → Create Credentials → OAuth client ID**, type "Web application".
+5. Under **Authorized redirect URIs**, add:
+   `https://YOUR-DEPLOYED-DOMAIN/api/auth/google/callback`
+6. Copy the generated **Client ID** and **Client Secret**.
+
+### 4. Set environment variables
+In Vercel → your project → **Settings → Environment Variables**, add:
+- `GOOGLE_CLIENT_ID` — from step 3
+- `GOOGLE_CLIENT_SECRET` — from step 3
+- `CRON_SECRET` — any random string you make up (protects the cron endpoint from strangers)
+
+Redeploy after adding these so they take effect.
+
+### 5. Connect and set your plan
+1. Open the deployed site → **Settings** tab → **Connect Google Calendar** → sign in and approve access.
+2. Go to the **Plan** tab and enter what you want to do on Monday/Tuesday/Thursday/Friday/Saturday.
+3. Click **Sync now** once to confirm it finds your existing gym events and writes the checklist
+   into their descriptions.
+
+From then on, the cron job (see `vercel.json`) re-runs the sync automatically, so unchecked
+exercises get carried onto your next gym day without you opening the app.
+
+## How the sync logic works
+- It looks for a calendar event on each Mon/Tue/Thu/Fri/Sat and matches it purely by date
+  (whatever event already exists that day) — so keep one obvious gym event per gym day.
+- Anything in your weekly plan not checked off by the time its day has passed gets carried
+  onto the next upcoming gym day's checklist, flagged as "(carried from X)".
+- The checklist is written into the event's **description**, under a `— Iron Log plan —` marker,
+  so anything you'd already written there is preserved above it.
+
+## Local development
+```
+npm install
+vercel env pull .env.local   # pulls the env vars you set in the dashboard
+npm run dev
+```
