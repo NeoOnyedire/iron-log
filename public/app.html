@@ -4,180 +4,200 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Iron Log</title>
+<meta name="description" content="Workout log, weekly plan and Google Calendar sync.">
+<meta name="theme-color" content="#B91E1E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content="Iron Log">
+<meta property="og:description" content="Workout log, weekly plan and Google Calendar sync.">
+<meta property="og:image" content="/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
+  @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format("woff2");}
+
   :root{
-    --bg:#131418;
-    --sidebar:#0F1013;
-    --surface:#1B1D22;
-    --surface-2:#24262C;
-    --surface-3:#2C2E35;
-    --line: rgba(255,255,255,0.07);
-    --line-strong: rgba(255,255,255,0.14);
-    --text:#ECE8DE;
-    --text-muted:#8B8D93;
-    --text-faint:#5B5D63;
-    --accent:#F2B705;
-    --accent-ink:#171400;
-    --accent-2:#5C8AA6;
-    --danger:#C1443A;
-    --cat-push:#F2B705;
-    --cat-pull:#5C8AA6;
-    --cat-legs:#C1443A;
-    --cat-cardio:#6FA37A;
-    --cat-rest:#5B5D63;
-    --radius-s:5px;
-    --radius-m:8px;
+    --bg:#141112;
+    --sidebar:#B91E1E;
+    --sidebar-deep:#8E1414;
+    --surface:#1D1A1B;
+    --surface-2:#282425;
+    --surface-3:#322D2E;
+    --line: rgba(243,239,230,0.09);
+    --line-strong: rgba(243,239,230,0.2);
+    --text:#F3EFE6;
+    --text-muted:#A39B98;
+    --text-faint:#6E6664;
+    --accent:#EE4540;
+    --btn:#C9211F;
+    --btn-hover:#DD2D2A;
+    --accent-ink:#140D0D;
+    --danger:#FF7A6B;
+    --cat-push:#EE4540;
+    --cat-pull:#E4DFD3;
+    --cat-legs:#E8963A;
+    --cat-cardio:#4FA3A0;
+    --cat-rest:#6E6664;
+    --radius-s:3px;
+    --radius-m:4px;
+    --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;}
   body{
     background:var(--bg);
     color:var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family:"Barlow", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:15px;
     -webkit-font-smoothing:antialiased;
     font-variant-numeric: tabular-nums;
   }
   button, input, select, textarea{ font-family:inherit; }
-  ::selection{ background: rgba(242,183,5,0.3); }
+  ::selection{ background: rgba(238,69,64,0.4); }
   a{ color:inherit; }
 
   /* ---------------- app shell ---------------- */
   .app{ display:flex; min-height:100vh; }
 
   .sidebar{
-    width:220px; background:var(--sidebar); border-right:1px solid var(--line);
-    display:flex; flex-direction:column; padding:22px 14px; flex-shrink:0; position:sticky; top:0; height:100vh;
+    width:216px; background:var(--sidebar); color:#FBF3EC;
+    display:flex; flex-direction:column; padding:20px 12px; flex-shrink:0; position:sticky; top:0; height:100vh;
   }
-  .brand{ display:flex; align-items:center; gap:9px; padding:0 8px 22px; }
-  .brand h1{ font-size:16.5px; font-weight:800; letter-spacing:-0.01em; margin:0; }
-  .brand svg{ width:20px; height:20px; flex-shrink:0; }
+  .brand{ display:flex; align-items:center; gap:10px; padding:0 8px 26px; }
+  .brand h1{ font:800 25px/1 var(--display); letter-spacing:0.02em; text-transform:uppercase; margin:0; }
+  .brand svg{ width:26px; height:26px; flex-shrink:0; }
 
-  .nav{ display:flex; flex-direction:column; gap:2px; }
+  .nav{ display:flex; flex-direction:column; gap:1px; }
   .nav-item{
-    display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:var(--radius-s);
-    color:var(--text-muted); cursor:pointer; font-size:13.5px; font-weight:600; border:none; background:none;
+    display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:var(--radius-s);
+    color:rgba(251,243,236,0.78); cursor:pointer; font-size:15px; font-weight:600; border:none; background:none;
     text-align:left; width:100%; transition:background .12s ease, color .12s ease;
   }
-  .nav-item svg{ width:17px; height:17px; flex-shrink:0; opacity:.85; }
-  .nav-item:hover{ background:var(--surface); color:var(--text); }
-  .nav-item.active{ background:var(--surface-2); color:var(--text); }
-  .nav-item.active svg{ color:var(--accent); opacity:1; }
+  .nav-item svg{ width:17px; height:17px; flex-shrink:0; }
+  .nav-item:hover{ background:var(--sidebar-deep); color:#fff; }
+  .nav-item.active{ background:#F3EFE6; color:#2A0C0C; }
 
-  .sidebar-footer{ margin-top:auto; padding:12px 8px 0; border-top:1px solid var(--line); }
-  .streak-mini{ display:flex; align-items:baseline; gap:6px; }
-  .streak-mini b{ font-size:22px; font-weight:800; }
-  .streak-mini span{ font-size:11.5px; color:var(--text-muted); }
+  .sidebar-footer{ margin-top:auto; padding:14px 8px 0; border-top:1px solid rgba(251,243,236,0.28); }
+  .streak-mini{ display:flex; align-items:baseline; gap:7px; }
+  .streak-mini b{ font:800 34px/1 var(--display); }
+  .streak-mini span{ font-size:13px; opacity:.8; }
 
-  .main{
-    flex:1; min-width:0; padding:26px 32px 100px;
-    background-image: repeating-linear-gradient(to bottom, transparent 0 27px, var(--line) 27px 28px);
-    background-attachment:local;
-  }
+  .main{ flex:1; min-width:0; padding:26px 34px 100px; }
 
-  .topheader{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px; gap:14px; flex-wrap:wrap; }
-  .topheader h2{ font-size:21px; font-weight:800; margin:0 0 3px; letter-spacing:-0.01em; }
-  .topheader p{ margin:0; color:var(--text-muted); font-size:13px; }
+  .topheader{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:22px; gap:14px; flex-wrap:wrap; padding-bottom:14px; border-bottom:2px solid var(--text); }
+  .topheader h2{ font:800 40px/1 var(--display); margin:0; text-transform:uppercase; letter-spacing:0.01em; }
+  .topheader p{ margin:5px 0 0; color:var(--text-muted); font-size:14px; }
 
   .btn{
-    border:none; cursor:pointer; font-weight:700; font-size:13.5px;
-    padding:10px 17px; border-radius:999px; transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    border:none; cursor:pointer; font-weight:600; font-size:14.5px;
+    padding:10px 18px; border-radius:var(--radius-s); transition:background .15s ease, border-color .15s ease;
     white-space:nowrap;
   }
-  .btn:active{ transform:scale(0.97); }
-  .btn-primary{ background:var(--accent); color:var(--accent-ink); }
-  .btn-primary:hover{ background:#ffce2e; }
+  .btn-primary{ background:var(--btn); color:#fff; }
+  .btn-primary:hover{ background:var(--btn-hover); }
   .btn-ghost{ background:transparent; color:var(--text); border:1px solid var(--line-strong); }
-  .btn-ghost:hover{ border-color:rgba(255,255,255,0.32); }
-  .btn-danger-ghost{ background:transparent; color:var(--danger); border:1px solid rgba(193,68,58,0.4); }
-  .btn-danger-ghost:hover{ background:rgba(193,68,58,0.1); }
-  .btn-small{ padding:7px 13px; font-size:12px; border-radius:6px; }
-  .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .nav-item:focus-visible, .cal-cell:focus-visible{
-    outline:2px solid var(--accent-2); outline-offset:2px;
+  .btn-ghost:hover{ border-color:var(--text); }
+  .btn-danger-ghost{ background:transparent; color:var(--danger); border:1px solid rgba(255,122,107,0.45); }
+  .btn-danger-ghost:hover{ background:rgba(255,122,107,0.1); }
+  .btn-small{ padding:7px 12px; font-size:13.5px; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .nav-item:focus-visible, .cal-cell:focus-visible, .pill:focus-visible{
+    outline:2px solid var(--text); outline-offset:2px;
   }
 
   .tab-panel{ display:none; }
-  .tab-panel.active{ display:block; animation: rise .35s ease; }
-  @keyframes rise{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
-  @media (prefers-reduced-motion: reduce){ .tab-panel.active{ animation:none; } }
+  .tab-panel.active{ display:block; }
 
   .panel{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:20px; }
   .panel + .panel{ margin-top:16px; }
-  .panel h3{ font-size:14.5px; font-weight:700; margin:0 0 15px; }
-  .panel h3 small{ color:var(--text-muted); font-weight:500; font-size:12px; margin-left:6px; }
+  .panel h3{ font:700 21px/1.1 var(--display); letter-spacing:0.01em; margin:0 0 14px; }
+  .panel h3 small{ color:var(--text-muted); font:400 13px "Barlow",sans-serif; margin-left:8px; }
   .row{ display:flex; gap:16px; }
   .col{ flex:1; min-width:0; }
   @media (max-width:900px){ .row{ flex-direction:column; } }
 
   input[type=text], input[type=number], input[type=date], select, textarea{
-    background:var(--surface-2); border:1px solid var(--line-strong); color:var(--text); border-radius:6px;
-    padding:9px 10px; font-size:13px; width:100%;
+    background:var(--bg); border:1px solid var(--line-strong); color:var(--text); border-radius:var(--radius-s);
+    padding:9px 10px; font-size:14.5px; width:100%;
   }
+  input[type=checkbox]{ accent-color:var(--btn); }
   input::placeholder, textarea::placeholder{ color:var(--text-faint); }
   textarea{ resize:vertical; min-height:56px; }
-  label.field{ display:block; font-size:11.5px; color:var(--text-muted); margin-bottom:5px; }
+  label.field{ display:block; font-size:13px; color:var(--text-muted); margin-bottom:5px; }
 
-  .empty-note{ color:var(--text-muted); font-size:13px; padding:12px 0; }
+  .empty-note{ color:var(--text-muted); font-size:14px; padding:10px 0; }
 
-  /* ---------------- pills ---------------- */
+  /* ---------------- category chips ---------------- */
   .pill-group{ display:flex; gap:6px; flex-wrap:wrap; }
   .pill{
-    border:1px solid var(--line-strong); background:var(--surface-2); color:var(--text-muted);
-    padding:6px 13px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer;
-    display:flex; align-items:center; gap:6px; transition:all .12s ease;
+    border:1px solid var(--line-strong); background:transparent; color:var(--text-muted);
+    padding:6px 12px; border-radius:var(--radius-s); font-size:14px; font-weight:600; cursor:pointer;
+    display:flex; align-items:center; gap:7px; transition:background .12s ease, color .12s ease;
   }
-  .pill .dot{ width:7px; height:7px; border-radius:50%; }
+  .pill:hover{ color:var(--text); border-color:var(--text-muted); }
+  .pill .dot{ width:8px; height:8px; border-radius:1px; }
   .pill.active{ color:var(--accent-ink); border-color:transparent; }
+  .pill.active .dot{ background:var(--accent-ink) !important; }
 
   /* ---------------- dashboard hero ---------------- */
   .hero{ display:grid; grid-template-columns: auto 1fr auto auto; align-items:center;
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:22px 24px; margin-bottom:16px; }
+    background:var(--surface); border:1px solid var(--line); border-left:6px solid var(--btn); border-radius:var(--radius-m); padding:20px 24px; margin-bottom:16px; }
   .streak-block{ display:flex; align-items:baseline; gap:10px; padding-right:26px; border-right:1px solid var(--line); }
-  .streak-num{ font-size:52px; font-weight:800; line-height:1; letter-spacing:-0.02em; }
-  .streak-label{ color:var(--text-muted); font-size:13px; }
+  .streak-num{ font:800 84px/0.9 var(--display); color:var(--text); }
+  .streak-label{ color:var(--text-muted); font-size:14px; line-height:1.25; }
   .goal-block{ padding:0 26px; }
-  .goal-top{ display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:8px; }
-  .goal-bar{ height:8px; background:var(--surface-2); border-radius:99px; overflow:hidden; width:210px; max-width:36vw; }
-  .goal-fill{ height:100%; background:var(--accent-2); border-radius:99px; transition:width .4s ease; }
-  .mini-stat{ padding:0 22px; text-align:center; border-left:1px solid var(--line); }
-  .mini-stat b{ display:block; font-size:23px; font-weight:800; }
-  .mini-stat small{ color:var(--text-muted); font-size:11.5px; }
+  .goal-top{ display:flex; justify-content:space-between; font-size:13.5px; color:var(--text-muted); margin-bottom:8px; }
+  .goal-bar{ height:10px; background:var(--bg); border:1px solid var(--line-strong); border-radius:1px; overflow:hidden; width:210px; max-width:36vw; }
+  .goal-fill{ height:100%; background:var(--btn); transition:width .4s ease; }
+  .mini-stat{ padding:0 22px; text-align:left; border-left:1px solid var(--line); }
+  .mini-stat b{ display:block; font:800 38px/1 var(--display); }
+  .mini-stat small{ color:var(--text-muted); font-size:13px; }
   @media (max-width:760px){
     .hero{ grid-template-columns:1fr 1fr; row-gap:16px; }
     .streak-block{ border-right:none; padding-right:0; }
     .goal-block{ padding-left:0; }
-    .mini-stat{ border-left:none; padding-left:0; text-align:left; }
+    .mini-stat{ border-left:none; padding-left:0; }
   }
 
-  .grid2{ display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; }
+  .grid2{ display:grid; grid-template-columns: 1.1fr 1fr; gap:16px; align-items:start; }
+  .grid2 > .panel{ margin-top:0; }
   @media (max-width:900px){ .grid2{ grid-template-columns:1fr; } }
 
   /* ---------------- calendar ---------------- */
   .cal-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
-  .cal-nav .month{ font-weight:700; font-size:14.5px; }
-  .cal-nav button{ background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:16px; padding:4px 8px; }
+  .cal-nav .month{ font:700 21px/1 var(--display); }
+  .cal-nav button{ background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:20px; padding:2px 10px; }
   .cal-nav button:hover{ color:var(--text); }
-  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-  .cal-dow{ text-align:center; font-size:10.5px; color:var(--text-faint); padding-bottom:4px; }
-  .cal-cell{ aspect-ratio:1; border-radius:6px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    cursor:pointer; background:var(--surface-2); border:1px solid transparent; position:relative; gap:2px; }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-dow{ text-align:center; font-size:12px; color:var(--text-faint); padding-bottom:4px; }
+  .cal-cell{ aspect-ratio:1; border-radius:var(--radius-s); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; background:var(--surface-2); border:1px solid transparent; position:relative; gap:3px; color:inherit; }
   .cal-cell.empty{ background:transparent; cursor:default; }
-  .cal-cell .d{ font-size:11.5px; color:var(--text-muted); }
-  .cal-cell.logged .d{ color:var(--text); }
-  .cal-cell.today{ border-color:var(--accent-2); }
-  .cal-cell.selected{ box-shadow:0 0 0 1.5px var(--accent) inset; }
-  .cal-dot{ width:6px; height:6px; border-radius:50%; }
-  .cal-legend{ display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:11px; color:var(--text-muted); }
-  .cal-legend span{ display:flex; align-items:center; gap:5px; }
-  .cal-legend .dot{ width:7px; height:7px; border-radius:50%; }
+  .cal-cell:not(.empty):hover{ border-color:var(--line-strong); }
+  .cal-cell .d{ font-size:13.5px; color:var(--text-muted); }
+  .cal-cell.logged .d{ color:var(--text); font-weight:600; }
+  .cal-cell.today .d{ color:var(--accent); font-weight:700; }
+  .cal-cell.today{ border-color:var(--accent); }
+  .cal-cell.selected{ background:var(--surface-3); box-shadow:0 0 0 2px var(--text) inset; }
+  .cal-dot{ width:7px; height:7px; border-radius:1px; }
+  .cal-legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; font-size:12.5px; color:var(--text-muted); }
+  .cal-legend span{ display:flex; align-items:center; gap:6px; }
+  .cal-legend .dot{ width:8px; height:8px; border-radius:1px; }
 
   /* ---------------- day panel ---------------- */
   .day-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
-  .day-head h3{ margin:0; font-size:15.5px; }
-  .ex-row{ display:flex; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .day-head h3{ margin:0; font-size:23px; }
+  .ex-row{ display:flex; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:15px; }
   .ex-row .name{ flex:1; font-weight:600; }
-  .ex-row .meta{ color:var(--text-muted); font-size:12px; }
-  .ex-row .pr-badge{ background:rgba(242,183,5,0.15); color:var(--accent); font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; }
-  .ex-row button.del{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:16px; line-height:1; padding:2px 6px; }
+  .ex-row .meta{ color:var(--text-muted); font-size:13.5px; }
+  .ex-row .pr-badge{ background:var(--btn); color:#fff; font:700 12px var(--display); letter-spacing:.06em; padding:2px 6px; border-radius:2px; }
+  .ex-row button.del{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:18px; line-height:1; padding:2px 6px; }
   .ex-row button.del:hover{ color:var(--danger); }
   .add-form{ display:grid; grid-template-columns: 1.4fr 0.6fr 0.6fr 0.8fr auto; gap:6px; margin-top:12px; }
   @media (max-width:560px){ .add-form{ grid-template-columns:1fr 1fr; } }
@@ -188,66 +208,70 @@
   /* ---------------- lists ---------------- */
   .list-row{ padding:10px 0; border-bottom:1px solid var(--line); }
   .list-row:last-child{ border-bottom:none; }
-  .list-row .top{ display:flex; justify-content:space-between; gap:10px; font-size:13.5px; font-weight:600; }
-  .list-row .top .catlabel{ font-weight:700; font-size:10.5px; padding:2px 7px; border-radius:4px; color:var(--accent-ink); flex-shrink:0; }
-  .list-row .sub{ color:var(--text-muted); font-size:12px; margin-top:3px; }
-  .top-ex-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; gap:10px; }
+  .list-row .top{ display:flex; justify-content:space-between; gap:10px; font-size:15px; font-weight:600; }
+  .list-row .top .catlabel{ font:700 13px var(--display); letter-spacing:.05em; text-transform:uppercase; padding:1px 7px; border-radius:2px; color:var(--accent-ink); flex-shrink:0; }
+  .list-row .sub{ color:var(--text-muted); font-size:13.5px; margin-top:3px; }
+  .top-ex-row{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:14.5px; gap:10px; }
   .top-ex-row:last-child{ border-bottom:none; }
-  .bar-track{ background:var(--surface-2); border-radius:4px; height:6px; flex:1; overflow:hidden; }
-  .bar-fill{ background:var(--accent-2); height:100%; }
+  .bar-track{ background:var(--surface-2); height:6px; flex:1; overflow:hidden; }
+  .bar-fill{ background:var(--btn); height:100%; }
 
   /* ---------------- charts ---------------- */
-  .vol-chart{ display:flex; align-items:flex-end; gap:8px; height:110px; margin-top:2px; }
+  .vol-chart{ display:flex; align-items:flex-end; gap:8px; height:120px; margin-top:2px; }
   .vol-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
-  .vol-bar{ width:100%; max-width:34px; background:var(--accent); border-radius:4px 4px 0 0; transition:height .3s ease; }
-  .vol-col span{ font-size:10px; color:var(--text-faint); margin-top:6px; }
+  .vol-bar{ width:100%; max-width:34px; background:var(--btn); border-radius:1px 1px 0 0; transition:height .3s ease; }
+  .vol-col span{ font-size:12px; color:var(--text-faint); margin-top:6px; }
 
   .line-chart-wrap{ display:flex; gap:10px; align-items:stretch; }
   .line-chart{ flex:1; width:100%; height:170px; }
-  .chart-yaxis{ display:flex; flex-direction:column; justify-content:space-between; font-size:10.5px; color:var(--text-faint); padding:4px 0; text-align:right; }
+  .chart-yaxis{ display:flex; flex-direction:column; justify-content:space-between; font-size:12px; color:var(--text-faint); padding:4px 0; text-align:right; }
 
   /* ---------------- PR & templates ---------------- */
-  .pr-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .pr-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-size:14.5px; gap:10px; }
   .pr-row:last-child{ border-bottom:none; }
-  .pr-row .exname{ font-weight:700; }
-  .pr-row .prval{ font-weight:800; color:var(--accent); }
-  .pr-row .prdate{ color:var(--text-faint); font-size:11.5px; }
-  .new-pr-tag{ font-size:9.5px; font-weight:800; background:rgba(242,183,5,0.15); color:var(--accent); padding:2px 6px; border-radius:4px; margin-left:6px; }
+  .pr-row .exname{ font-weight:600; flex:1; }
+  .pr-row .prval{ font:700 20px var(--display); color:var(--accent); }
+  .pr-row .prdate{ color:var(--text-faint); font-size:13px; min-width:46px; text-align:right; }
+  .new-pr-tag{ font:700 12px var(--display); letter-spacing:.06em; background:var(--btn); color:#fff; padding:1px 6px; border-radius:2px; margin-left:6px; vertical-align:2px; }
 
-  .template-card{ border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px; margin-bottom:10px; }
+  .template-card{ border:1px solid var(--line); border-radius:var(--radius-m); padding:14px 16px; margin-bottom:10px; background:var(--bg); }
   .template-card .th{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:10px; }
-  .template-card .th .name{ font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
-  .template-card .exlist{ color:var(--text-muted); font-size:12.5px; line-height:1.6; margin-bottom:10px; }
+  .template-card .th .name{ font:700 20px var(--display); display:flex; align-items:center; gap:8px; }
+  .template-card .exlist{ color:var(--text-muted); font-size:14px; line-height:1.6; margin-bottom:10px; }
   .template-card .actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 
   .tpl-ex-row{ display:grid; grid-template-columns:1.4fr 0.6fr 0.6fr 0.8fr auto; gap:6px; margin-bottom:6px; }
+  .tpl-ex-row .del{ background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:18px; padding:0 8px; }
+  .tpl-ex-row .del:hover{ color:var(--danger); }
   @media (max-width:560px){ .tpl-ex-row{ grid-template-columns:1fr 1fr; } }
 
-  .settings-block{ margin-bottom:22px; }
-  .settings-block:last-child{ margin-bottom:0; }
-  .settings-block h4{ font-size:13px; font-weight:700; margin:0 0 10px; }
-  .inline-field{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); }
-  .inline-field input[type=number]{ width:60px; }
-  .footnote{ color:var(--text-muted); font-size:12px; margin-top:8px; line-height:1.55; }
+  .settings-block{ margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+  .settings-block:last-child{ margin-bottom:0; padding-bottom:0; border-bottom:none; }
+  .settings-block h4{ font:700 19px var(--display); margin:0 0 10px; }
+  .inline-field{ display:flex; align-items:center; gap:10px; font-size:14.5px; color:var(--text-muted); }
+  .inline-field input[type=number]{ width:64px; }
+  .footnote{ color:var(--text-muted); font-size:13.5px; margin-top:8px; line-height:1.55; max-width:62ch; }
   .ics-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .ics-row input[type=date], .ics-row input[type=text]{ width:auto; }
 
   .toast{
-    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
-    background:var(--surface-3); border:1px solid var(--line-strong); color:var(--text); padding:11px 20px;
-    border-radius:999px; font-size:13px; font-weight:600; transition:all .25s ease; pointer-events:none; z-index:50;
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(12px); opacity:0;
+    background:var(--text); color:var(--accent-ink); padding:11px 20px;
+    border-radius:var(--radius-s); font-size:14.5px; font-weight:600; transition:all .2s ease; pointer-events:none; z-index:50;
   }
   .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
 
-  /* ---------------- mobile bottom nav ---------------- */
+  /* ---------------- mobile ---------------- */
   .bottom-nav{ display:none; }
   @media (max-width:780px){
     .sidebar{ display:none; }
     .main{ padding:18px 16px 90px; }
+    .topheader h2{ font-size:34px; }
     .bottom-nav{
-      display:flex; position:fixed; bottom:0; left:0; right:0; background:var(--sidebar);
-      border-top:1px solid var(--line); z-index:40; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      display:flex; position:fixed; bottom:0; left:0; right:0; background:var(--sidebar); color:#FBF3EC;
+      z-index:40; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
     }
-    .bottom-nav .nav-item{ flex-direction:column; gap:3px; font-size:10px; padding:7px 4px; text-align:center; border-radius:8px; }
+    .bottom-nav .nav-item{ flex-direction:column; gap:3px; font-size:11.5px; padding:7px 2px; text-align:center; justify-content:center; }
     .bottom-nav .nav-item svg{ width:19px; height:19px; }
   }
 </style>
@@ -257,7 +281,7 @@
 
   <aside class="sidebar">
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="10" width="3" height="4" rx="0.5" fill="#F2B705"/><rect x="19" y="10" width="3" height="4" rx="0.5" fill="#F2B705"/><rect x="5" y="9" width="2" height="6" rx="0.5" fill="#F2B705"/><rect x="17" y="9" width="2" height="6" rx="0.5" fill="#F2B705"/><rect x="7" y="11" width="10" height="2" fill="#F2B705"/></svg>
+      <svg viewBox="0 0 64 64" fill="#F3EFE6" aria-hidden="true"><rect x="4" y="29" width="56" height="6"/><rect x="8" y="22" width="5" height="20"/><rect x="15" y="13" width="8" height="38"/><rect x="24" y="26" width="3" height="12"/><rect x="51" y="22" width="5" height="20"/><rect x="41" y="13" width="8" height="38"/><rect x="37" y="26" width="3" height="12"/></svg>
       <h1>Iron Log</h1>
     </div>
     <nav class="nav" id="navList"></nav>
@@ -270,9 +294,9 @@
     <div class="topheader">
       <div>
         <h2 id="tabTitle">Dashboard</h2>
-        <p id="tabSubtitle">a quiet record of the days you showed up</p>
+        <p id="tabSubtitle">streak, weekly goal, recent sessions</p>
       </div>
-      <button class="btn btn-primary" id="btnQuickLog">+ Log today</button>
+      <button class="btn btn-primary" id="btnQuickLog">Log today</button>
     </div>
 
     <!-- DASHBOARD -->
@@ -280,7 +304,7 @@
       <div class="hero">
         <div class="streak-block"><div class="streak-num" id="streakNum">0</div><div class="streak-label">day<br>streak</div></div>
         <div class="goal-block">
-          <div class="goal-top"><span>this week</span><span id="goalText">0 / 4</span></div>
+          <div class="goal-top"><span>Last 7 days</span><span id="goalText">0 / 4</span></div>
           <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
         </div>
         <div class="mini-stat"><b id="totalSessions">0</b><small>total sessions</small></div>
@@ -292,7 +316,7 @@
           <div id="recentList"></div>
         </div>
         <div class="panel">
-          <h3>Last 7 days <small>exercises logged per day</small></h3>
+          <h3>Last 7 days <small>exercises per day</small></h3>
           <div class="vol-chart" id="volChart"></div>
         </div>
       </div>
@@ -341,11 +365,11 @@
     <section class="tab-panel" id="tab-plan">
       <div class="panel">
         <h3>This week's checklist <small id="planWeekLabel"></small></h3>
-        <p class="footnote" style="margin-top:0;">Check off exercises as you finish them. Anything left unchecked when a gym day passes gets carried onto your next gym day's calendar event automatically.</p>
+        <p class="footnote" style="margin-top:0;">Tick exercises off as you finish them. Anything unticked when its day passes moves to your next gym day in Google Calendar.</p>
         <div id="planWeekView"></div>
       </div>
       <div class="panel">
-        <h3>Edit your weekly plan <small>applies every week from now on</small></h3>
+        <h3>Edit your weekly plan <small>repeats every week</small></h3>
         <div id="planEditor"></div>
       </div>
     </section>
@@ -396,7 +420,7 @@
           <div class="pill-group" id="tplCategoryPills"></div>
           <label class="field" style="margin-top:14px;">Exercises</label>
           <div id="tplExRows"></div>
-          <button class="btn btn-ghost btn-small" id="tplAddRowBtn" style="margin-top:4px;">+ add exercise row</button>
+          <button class="btn btn-ghost btn-small" id="tplAddRowBtn" style="margin-top:4px;">Add exercise row</button>
           <div style="margin-top:16px;">
             <button class="btn btn-primary" id="tplSaveBtn">Save template</button>
           </div>
@@ -421,7 +445,7 @@
         </div>
         <div class="settings-block">
           <h4>Google Calendar sync</h4>
-          <p class="footnote" style="margin-top:0;" id="gcalStatusText">Checking connection…</p>
+          <p class="footnote" style="margin-top:0;" id="gcalStatusText">Checking connection...</p>
           <div class="ics-row">
             <button class="btn btn-primary btn-small" id="gcalConnectBtn">Connect Google Calendar</button>
             <button class="btn btn-ghost btn-small" id="gcalSyncBtn" style="display:none;">Sync now</button>
@@ -430,7 +454,7 @@
         </div>
         <div class="settings-block">
           <h4>Calendar export (.ics)</h4>
-          <p class="footnote" style="margin-top:0;">A one-time export, useful if you don't want to connect Google Calendar directly.</p>
+          <p class="footnote" style="margin-top:0;">One-off export for calendars other than Google.</p>
           <div class="ics-row">
             <button class="btn btn-ghost btn-small" id="exportHistoryBtn">Export logged sessions (.ics)</button>
           </div>
@@ -442,7 +466,7 @@
         </div>
         <div class="settings-block">
           <h4>Backup</h4>
-          <p class="footnote" style="margin-top:0;">Your data now lives on the server behind this site, so it follows you across devices and browsers automatically. Still worth downloading a backup occasionally.</p>
+          <p class="footnote" style="margin-top:0;">Data is stored on the server, so it is the same on every device. Download a backup now and then anyway.</p>
           <div class="ics-row">
             <button class="btn btn-ghost btn-small" id="backupBtn">Download backup (.json)</button>
             <button class="btn btn-ghost btn-small" id="restoreBtn">Restore from file</button>
@@ -474,12 +498,12 @@ const CATEGORIES = [
   { key:'rest', label:'Rest', color:'var(--cat-rest)' }
 ];
 const TABS = [
-  { key:'dashboard', label:'Dashboard', subtitle:'a quiet record of the days you showed up', icon:'grid' },
-  { key:'log', label:'Log', subtitle:'pick a day, log the work', icon:'calendar' },
-  { key:'plan', label:'Plan', subtitle:'your weekly gym-day plan, synced to your calendar', icon:'check' },
-  { key:'progress', label:'Progress', subtitle:'weight over time, and your best lifts', icon:'trend' },
-  { key:'templates', label:'Templates', subtitle:'reusable workouts you can drop onto any day', icon:'list' },
-  { key:'settings', label:'Settings', subtitle:'goals, units, backup, calendar sync', icon:'gear' }
+  { key:'dashboard', label:'Dashboard', subtitle:'streak, weekly goal, recent sessions', icon:'grid' },
+  { key:'log', label:'Log', subtitle:'pick a day and log what you did', icon:'calendar' },
+  { key:'plan', label:'Plan', subtitle:'the weekly checklist and your standing plan', icon:'check' },
+  { key:'progress', label:'Progress', subtitle:'lift history, personal records, body weight', icon:'trend' },
+  { key:'templates', label:'Templates', subtitle:'save a workout once, reuse it on any day', icon:'list' },
+  { key:'settings', label:'Settings', subtitle:'goal, units, calendar, backup', icon:'gear' }
 ];
 const WEEKDAYS = [
   { key:'mon', label:'Monday' },
@@ -540,8 +564,8 @@ async function saveKey(key, value){
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ key, value })
     });
-    if(!r.ok) showToast('Save failed — try again');
-  }catch(e){ showToast('Save failed — your connection may be down'); }
+    if(!r.ok) showToast('Save failed. Try again.');
+  }catch(e){ showToast('Save failed. Check your connection.'); }
 }
 const saveWorkouts = () => saveKey(STORAGE_KEYS.workouts, workouts);
 const saveSettings = () => saveKey(STORAGE_KEYS.settings, settings);
@@ -666,11 +690,11 @@ function renderTemplateQuick(){
 
 function renderDayPanel(){
   const isToday = selectedDate === dateKey(today);
-  document.getElementById('dayHeading').textContent = prettyDate(selectedDate) + (isToday ? ' · today' : '');
+  document.getElementById('dayHeading').textContent = prettyDate(selectedDate) + (isToday ? ' (today)' : '');
   const day = getDay(selectedDate);
   const list = document.getElementById('exList');
   if(day.exercises.length === 0){
-    list.innerHTML = '<div class="empty-note">Nothing logged yet for this day.</div>';
+    list.innerHTML = '<div class="empty-note">Nothing logged for this day.</div>';
   } else {
     const prMap = computePRs();
     list.innerHTML = day.exercises.map((ex, idx) => {
@@ -766,7 +790,7 @@ function renderDashboard(){
 
   const keys = Object.keys(workouts).filter(k=>isTrainingDay(workouts[k])).sort().reverse().slice(0,8);
   const rec = document.getElementById('recentList');
-  rec.innerHTML = keys.length===0 ? '<div class="empty-note">Log your first session and it will show up here.</div>' :
+  rec.innerHTML = keys.length===0 ? '<div class="empty-note">No sessions yet. Use Log today to add one.</div>' :
     keys.map(k => {
       const day = workouts[k];
       const cat = day.category ? catInfo(day.category) : null;
@@ -816,7 +840,7 @@ function computePRs(){
   return prs;
 }
 function drawLineChart(container, points, unitLabel){
-  if(points.length === 0){ container.innerHTML = '<div class="empty-note">No data yet.</div>'; return; }
+  if(points.length === 0){ container.innerHTML = '<div class="empty-note">No data.</div>'; return; }
   const w=560, h=170, padL=36, padR=14, padY=16;
   const ys = points.map(p=>p.y);
   let minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -825,19 +849,19 @@ function drawLineChart(container, points, unitLabel){
   const scaleY = y => h-padY - ((y-minY)/(maxY-minY))*(h-2*padY);
   const pts = points.map((p,i) => [padL+i*stepX, scaleY(p.y)]);
   const pathD = pts.map((pt,i) => (i===0?'M':'L')+pt[0].toFixed(1)+','+pt[1].toFixed(1)).join(' ');
-  const circles = pts.map((pt,i) => `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3.5" fill="var(--accent)"><title>${escapeHTML(points[i].label)}: ${points[i].y}${unitLabel||''}</title></circle>`).join('');
+  const circles = pts.map((pt,i) => `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3.5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>${escapeHTML(points[i].label)}: ${points[i].y}${unitLabel||''}</title></circle>`).join('');
   const gridLines = [0,0.5,1].map(f => { const gy = h-padY-f*(h-2*padY); return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w-padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`; }).join('');
   container.innerHTML = `
     <div class="line-chart-wrap">
       <div class="chart-yaxis"><span>${maxY.toFixed(0)}${unitLabel||''}</span><span>${minY.toFixed(0)}${unitLabel||''}</span></div>
-      <svg viewBox="0 0 ${w} ${h}" class="line-chart" preserveAspectRatio="none">${gridLines}<path d="${pathD}" fill="none" stroke="var(--accent-2)" stroke-width="2.5"/>${circles}</svg>
+      <svg viewBox="0 0 ${w} ${h}" class="line-chart" preserveAspectRatio="none">${gridLines}<path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>${circles}</svg>
     </div>`;
 }
 function renderProgressTab(){
   const names = allExerciseNames();
   const picker = document.getElementById('exercisePicker');
   const prevVal = picker.value;
-  picker.innerHTML = names.size===0 ? '<option value="">Log an exercise first</option>' :
+  picker.innerHTML = names.size===0 ? '<option value="">No exercises logged yet</option>' :
     Array.from(names.entries()).map(([key,label]) => `<option value="${key}">${escapeHTML(label)}</option>`).join('');
   if(prevVal && names.has(prevVal)) picker.value = prevVal;
   renderProgressChart();
@@ -846,12 +870,12 @@ function renderProgressTab(){
   const prs = computePRs();
   const prList = document.getElementById('prList');
   const entries = Object.values(prs).sort((a,b) => fromKey(b.dateKey) - fromKey(a.dateKey));
-  prList.innerHTML = entries.length===0 ? '<div class="empty-note">Log some weighted exercises to see your bests here.</div>' :
+  prList.innerHTML = entries.length===0 ? '<div class="empty-note">Records appear once you log an exercise with a weight.</div>' :
     entries.map(pr => {
       const isRecent = (today - fromKey(pr.dateKey))/86400000 <= 7;
       return `<div class="pr-row">
         <span class="exname">${escapeHTML(pr.label)}</span>
-        <span class="prval">${pr.weight}${pr.reps ? ` × ${escapeHTML(pr.reps)}`:''} ${isRecent?'<span class="new-pr-tag">RECENT</span>':''}</span>
+        <span class="prval">${pr.weight}${pr.reps ? ` × ${escapeHTML(pr.reps)}`:''} ${isRecent?'<span class="new-pr-tag">NEW</span>':''}</span>
         <span class="prdate">${shortDate(pr.dateKey)}</span>
       </div>`;
     }).join('');
@@ -862,7 +886,7 @@ function renderProgressChart(){
   const key = document.getElementById('exercisePicker').value;
   const chartEl = document.getElementById('progressChart');
   const note = document.getElementById('progressNote');
-  if(!key){ chartEl.innerHTML = '<div class="empty-note">Nothing to chart yet.</div>'; note.textContent=''; return; }
+  if(!key){ chartEl.innerHTML = '<div class="empty-note">No data to chart.</div>'; note.textContent=''; return; }
   const points = [];
   Object.entries(workouts).sort((a,b) => fromKey(a[0])-fromKey(b[0])).forEach(([k,day]) => {
     day.exercises.forEach(ex => {
@@ -873,7 +897,7 @@ function renderProgressChart(){
     });
   });
   drawLineChart(chartEl, points, settings.unit==='kg'?'kg':'lb');
-  note.textContent = points.length < 2 ? 'Log this exercise a couple more times to start seeing a trend.' : '';
+  note.textContent = points.length < 2 ? 'Two or more entries are needed to draw a line.' : '';
 }
 
 function renderBodyweightTab(){
@@ -925,7 +949,7 @@ function resetTplForm(){
 function renderTemplateList(){
   const wrap = document.getElementById('templateList');
   const ids = Object.keys(templates);
-  if(ids.length === 0){ wrap.innerHTML = '<div class="empty-note">No templates yet — build one on the left.</div>'; return; }
+  if(ids.length === 0){ wrap.innerHTML = '<div class="empty-note">No templates saved.</div>'; return; }
   wrap.innerHTML = ids.map(id => {
     const t = templates[id];
     const cat = catInfo(t.category);
@@ -970,7 +994,7 @@ function renderTemplatesTab(){
 function renderUnitPills(){
   const wrap = document.getElementById('unitPills');
   wrap.innerHTML = ['lb','kg'].map(u => `<button type="button" class="pill ${settings.unit===u?'active':''}" data-unit="${u}"
-    style="${settings.unit===u?'background:var(--accent);color:var(--accent-ink);':''}">${u}</button>`).join('');
+    style="${settings.unit===u?'background:var(--btn);color:#fff;':''}">${u}</button>`).join('');
   wrap.querySelectorAll('[data-unit]').forEach(btn => btn.addEventListener('click', async () => {
     settings.unit = btn.getAttribute('data-unit');
     await saveSettings(); renderUnitPills(); showToast('Unit updated');
@@ -1017,7 +1041,7 @@ document.getElementById('addExBtn').addEventListener('click', async () => {
   const key = name.trim().toLowerCase();
   const newPRs = computePRs();
   if(newPRs[key] && (!prevPRs[key] || newPRs[key].weight > prevPRs[key].weight) && newPRs[key].weight != null){
-    showToast(`New PR — ${name} ${newPRs[key].weight}${settings.unit==='kg'?'kg':'lb'}`);
+    showToast(`New PR: ${name} ${newPRs[key].weight}${settings.unit==='kg'?'kg':'lb'}`);
   }
   document.getElementById('exName').focus();
 });
@@ -1033,7 +1057,7 @@ document.getElementById('exportHistoryBtn').addEventListener('click', () => {
   const keys = Object.keys(workouts).filter(k=>isTrainingDay(workouts[k])).sort();
   if(keys.length===0){ showToast('No sessions logged yet'); return; }
   const events = keys.map(k => ({
-    uid:'ironlog-'+k+'@local', dateKey:k, summary:'Gym session logged',
+    uid:'ironlog-'+k+'@local', dateKey:k, summary:'Gym session',
     description: workouts[k].exercises.map(e => `${e.name}${e.sets?` - ${e.sets}x${e.reps||'?'}`:''}${e.weight?` @ ${e.weight}`:''}`).join('\n')
   }));
   downloadFile('iron-log-history.ics', buildICS(events));
@@ -1041,9 +1065,9 @@ document.getElementById('exportHistoryBtn').addEventListener('click', () => {
 });
 document.getElementById('planExportBtn').addEventListener('click', () => {
   const dateVal = document.getElementById('planDate').value;
-  if(!dateVal){ showToast('Pick a date first'); return; }
+  if(!dateVal){ showToast('Pick a date'); return; }
   const note = document.getElementById('planNote').value.trim() || 'Gym session';
-  downloadFile('next-session.ics', buildICS([{ uid:'ironlog-plan-'+dateVal+'-'+Date.now()+'@local', dateKey:dateVal, summary:note, description:'Planned via Iron Log', alarmMinutesBefore:60 }]));
+  downloadFile('next-session.ics', buildICS([{ uid:'ironlog-plan-'+dateVal+'-'+Date.now()+'@local', dateKey:dateVal, summary:note, description:'Planned in Iron Log', alarmMinutesBefore:60 }]));
   showToast('Downloaded next-session.ics');
 });
 
@@ -1066,7 +1090,7 @@ document.getElementById('restoreInput').addEventListener('change', async e => {
     await Promise.all([saveWorkouts(), saveSettings(), saveTemplates(), saveBodyweight()]);
     renderEverything();
     showToast('Backup restored');
-  }catch(err){ showToast('Could not read that file'); }
+  }catch(err){ showToast('That file is not a valid backup.'); }
   e.target.value = '';
 });
 document.getElementById('resetBtn').addEventListener('click', async () => {
@@ -1095,7 +1119,7 @@ document.getElementById('tplSaveBtn').addEventListener('click', async () => {
 document.getElementById('bwAddBtn').addEventListener('click', async () => {
   const d = document.getElementById('bwDate').value;
   const v = Number(document.getElementById('bwValue').value);
-  if(!d || !v){ showToast('Enter a date and weight'); return; }
+  if(!d || !v){ showToast('Enter a date and a weight'); return; }
   bodyweight[d] = v;
   await saveBodyweight();
   document.getElementById('bwValue').value = '';
@@ -1131,7 +1155,7 @@ function renderPlanEditor(){
     <div style="margin-bottom:18px;">
       <div style="font-size:13px; font-weight:700; margin-bottom:8px;">${w.label}</div>
       <div id="planRows-${w.key}"></div>
-      <button type="button" class="btn btn-ghost btn-small" data-addrow="${w.key}" style="margin-top:2px;">+ add exercise</button>
+      <button type="button" class="btn btn-ghost btn-small" data-addrow="${w.key}" style="margin-top:2px;">Add exercise</button>
     </div>`).join('') + `<button class="btn btn-primary" id="planSaveBtn" style="margin-top:8px;">Save weekly plan</button>`;
   WEEKDAYS.forEach(w => renderPlanRowsFor(w.key));
   wrap.querySelectorAll('[data-addrow]').forEach(btn => btn.addEventListener('click', () => {
@@ -1187,7 +1211,7 @@ async function renderPlanWeekView(){
           ${escapeHTML(ex.name)}${ex.sets?` — ${escapeHTML(ex.sets)}x${escapeHTML(ex.reps||'?')}`:''}${ex.weight?` @ ${escapeHTML(ex.weight)}`:''}
         </label>`).join('')}
     </div>`;
-  }).join('') || '<div class="empty-note">No exercises planned yet — set up your weekly plan below.</div>';
+  }).join('') || '<div class="empty-note">No exercises in your plan. Add them under Edit your weekly plan.</div>';
   el.querySelectorAll('[data-planex]').forEach(cb => cb.addEventListener('change', async () => {
     const day = cb.getAttribute('data-planday');
     const exId = cb.getAttribute('data-planex');
@@ -1214,22 +1238,22 @@ async function refreshGcalStatus(){
     const connectBtn = document.getElementById('gcalConnectBtn');
     const syncBtn = document.getElementById('gcalSyncBtn');
     if(data.connected){
-      statusEl.textContent = 'Connected. The server checks twice a day and keeps your gym events\' descriptions up to date automatically — or trigger it now.';
+      statusEl.textContent = 'Connected. The server syncs twice a day. You can also sync now.';
       connectBtn.textContent = 'Reconnect';
       syncBtn.style.display = '';
     } else {
-      statusEl.textContent = 'Not connected yet. Connect to let this sync your Mon/Tue/Thu/Fri/Sat gym events automatically.';
+      statusEl.textContent = 'Not connected. Connect to sync your Mon, Tue, Thu, Fri and Sat gym events.';
       connectBtn.textContent = 'Connect Google Calendar';
       syncBtn.style.display = 'none';
     }
   }catch(e){
-    document.getElementById('gcalStatusText').textContent = 'Could not check connection status.';
+    document.getElementById('gcalStatusText').textContent = 'Could not check the connection.';
   }
 }
 document.getElementById('gcalConnectBtn').addEventListener('click', () => { window.location.href = '/api/auth/google/start'; });
 document.getElementById('gcalSyncBtn').addEventListener('click', async () => {
   const resultEl = document.getElementById('gcalSyncResult');
-  resultEl.textContent = 'Syncing…';
+  resultEl.textContent = 'Syncing...';
   try{
     const r = await fetch('/api/calendar/sync', { method:'POST' });
     const data = await r.json();
@@ -1237,7 +1261,7 @@ document.getElementById('gcalSyncBtn').addEventListener('click', async () => {
     const matchedCount = data.results.filter(x=>x.matched).length;
     resultEl.textContent = `Synced ${matchedCount} of ${data.results.length} gym days for the week of ${data.weekKey}.`;
   }catch(e){
-    resultEl.textContent = 'Sync failed — check your connection.';
+    resultEl.textContent = 'Sync failed. Check your connection.';
   }
 });
 (function handleGcalRedirectParams(){

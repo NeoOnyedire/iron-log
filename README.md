@@ -5,8 +5,9 @@ a weekly exercise plan, and two-way Google Calendar sync.
 
 ## What's in here
 
-- `public/app.html` — the whole front-end (vanilla JS, no build step for the UI itself)
-- `pages/api/storage.js` — generic key/value storage backing the app (replaces localStorage)
+- `public/app.html` — the whole front-end (vanilla JS, no build step for the UI itself); served at `/` via a rewrite in `next.config.js`
+- `public/` — favicon, PWA icons, `manifest.webmanifest`, `og-image.png`, `logo.svg`, `mark.svg` and self-hosted Barlow fonts (`fonts/`)
+- `pages/api/storage.js` — key/value storage backing the app. Only the app's own keys are allowed; the stored Google token cannot be read or written through it
 - `pages/api/auth/google/*` — Google OAuth login flow
 - `pages/api/calendar/*` — manual sync trigger + connection status
 - `pages/api/cron/sync.js` — the same sync logic, triggered on a schedule
@@ -63,9 +64,17 @@ exercises get carried onto your next gym day without you opening the app.
 - The checklist is written into the event's **description**, under a `— Iron Log plan —` marker,
   so anything you'd already written there is preserved above it.
 
+## Heads-up: no login
+Anyone who knows your URL can read and edit your workout data and press Sync. Fine for a personal project
+with an unshared URL; if you want it locked down, put Vercel Deployment Protection (Settings -> Deployment Protection) in front of it.
+
+## Theme
+Colours are CSS variables at the top of `public/app.html` (`--sidebar`, `--btn`, `--accent`, `--cat-*`).
+Brand colours: red `#D92B2B`, bone `#F3EFE6`, ink `#141112`.
+
 ## Local development
 ```
 npm install
-vercel env pull .env.local   # pulls the env vars you set in the dashboard
+vercel env pull .env.local   # or copy .env.example to .env.local and fill it in   # pulls the env vars you set in the dashboard
 npm run dev
 ```
