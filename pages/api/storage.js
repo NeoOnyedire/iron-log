@@ -2,7 +2,7 @@ const { kvGet, kvSet } = require('../../lib/kv');
 
 // Only the keys the app itself uses. Anything else (notably `google_tokens`,
 // which holds your Calendar refresh token) is refused.
-const ALLOWED = /^(settings|templates|bodyweight|plan|weekstate:\d{4}-\d{2}-\d{2})$/;
+const ALLOWED = /^(settings|templates|bodyweight|plan|weekstate:\d{4}-\d{2}-\d{2}|training_program_state)$/;
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } };
 

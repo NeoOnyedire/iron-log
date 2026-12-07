@@ -83,3 +83,10 @@ npm install
 vercel env pull .env.local   # or copy .env.example to .env.local and fill it in   # pulls the env vars you set in the dashboard
 npm run dev
 ```
+
+
+## Five-day adaptive training programme
+
+The project includes `training-program.json` with the Push / Pull / Legs / Upper / Lower exercise catalogue and weekday-only scheduling rules. `GET /api/training-plan` returns the programme and persisted schedule. `POST /api/training-plan` supports `{ action: "initialize", startDate: "YYYY-MM-DD", startTime: "17:00", durationMinutes: 60 }` and `{ action: "adjust", sessionId, adjustment: "complete|missed|recovery|reschedule|skip|injury", details: {} }`. Schedule state is persisted in Neon through the existing storage adapter. Saturday and Sunday are excluded.
+
+**Calendar note:** This package prepares and persists the three-month training schedule and adjustment state. It does not yet create/update Google Calendar events for every generated session; that requires wiring the schedule records to the Google Calendar events API and retaining event IDs for idempotent updates. The existing Google Calendar sync flow remains intact.

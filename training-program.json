@@ -1,0 +1,425 @@
+{
+  "program": {
+    "id": "iron-log-5-day-split",
+    "name": "Five-Day Strength & Hypertrophy Split",
+    "timezone": "Africa/Johannesburg",
+    "schedule": {
+      "type": "weekday_rotation",
+      "training_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "rest_days": [
+        "Saturday",
+        "Sunday"
+      ],
+      "sessions_per_cycle": 5,
+      "calendar_horizon_months": 3,
+      "default_session_duration_minutes": 60,
+      "start_rule": "next_available_weekday",
+      "preserve_session_order": true,
+      "default_start_time": "17:00",
+      "timezone": "Africa/Johannesburg"
+    },
+    "sessions": [
+      {
+        "day_number": 1,
+        "key": "push",
+        "name": "Push",
+        "emoji": "🔥",
+        "focus": [
+          "Chest",
+          "Shoulders",
+          "Triceps"
+        ],
+        "exercise_ids": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06"
+        ]
+      },
+      {
+        "day_number": 2,
+        "key": "pull",
+        "name": "Pull",
+        "emoji": "🦍",
+        "focus": [
+          "Back",
+          "Biceps"
+        ],
+        "exercise_ids": [
+          "PU01",
+          "PU02",
+          "PU03",
+          "PU04",
+          "PU05",
+          "PU06"
+        ]
+      },
+      {
+        "day_number": 3,
+        "key": "legs",
+        "name": "Legs",
+        "emoji": "🦵",
+        "focus": [
+          "Quads",
+          "Hamstrings",
+          "Glutes",
+          "Calves"
+        ],
+        "exercise_ids": [
+          "L01",
+          "L02",
+          "L03",
+          "L04",
+          "L05",
+          "L06"
+        ]
+      },
+      {
+        "day_number": 4,
+        "key": "upper",
+        "name": "Upper",
+        "emoji": "💥",
+        "focus": [
+          "Chest",
+          "Back"
+        ],
+        "exercise_ids": [
+          "U01",
+          "U02",
+          "U03",
+          "U04",
+          "U05",
+          "U06",
+          "U07"
+        ]
+      },
+      {
+        "day_number": 5,
+        "key": "lower",
+        "name": "Lower",
+        "emoji": "⚡",
+        "focus": [
+          "Glutes",
+          "Hamstrings"
+        ],
+        "exercise_ids": [
+          "LO01",
+          "LO02",
+          "LO03",
+          "LO04",
+          "LO05",
+          "LO06"
+        ]
+      }
+    ],
+    "exercise_catalog": [
+      [
+        "P01",
+        "Barbell Bench Press",
+        "push",
+        4,
+        "6-8",
+        "barbell"
+      ],
+      [
+        "P02",
+        "Incline Dumbbell Press",
+        "push",
+        3,
+        "8-10",
+        "dumbbell"
+      ],
+      [
+        "P03",
+        "Overhead Shoulder Press",
+        "push",
+        3,
+        "6-8",
+        "barbell_or_dumbbell"
+      ],
+      [
+        "P04",
+        "Lateral Raises",
+        "push",
+        4,
+        "12-15",
+        "dumbbell_or_cable"
+      ],
+      [
+        "P05",
+        "Tricep Dips",
+        "push",
+        3,
+        "8-12",
+        "bodyweight_or_assisted"
+      ],
+      [
+        "P06",
+        "Cable Tricep Pushdowns",
+        "push",
+        3,
+        "12-15",
+        "cable"
+      ],
+      [
+        "PU01",
+        "Deadlifts",
+        "pull",
+        4,
+        "5",
+        "barbell"
+      ],
+      [
+        "PU02",
+        "Pull-Ups",
+        "pull",
+        4,
+        "6-10",
+        "bodyweight_or_weighted"
+      ],
+      [
+        "PU03",
+        "Barbell Rows",
+        "pull",
+        3,
+        "8-10",
+        "barbell"
+      ],
+      [
+        "PU04",
+        "Seated Cable Rows",
+        "pull",
+        3,
+        "10-12",
+        "cable"
+      ],
+      [
+        "PU05",
+        "Face Pulls",
+        "pull",
+        3,
+        "12-15",
+        "cable"
+      ],
+      [
+        "PU06",
+        "Barbell or Dumbbell Curls",
+        "pull",
+        3,
+        "10-12",
+        "barbell_or_dumbbell"
+      ],
+      [
+        "L01",
+        "Barbell Squats",
+        "legs",
+        4,
+        "6-8",
+        "barbell"
+      ],
+      [
+        "L02",
+        "Romanian Deadlifts",
+        "legs",
+        3,
+        "8-10",
+        "barbell_or_dumbbell"
+      ],
+      [
+        "L03",
+        "Leg Press",
+        "legs",
+        3,
+        "10-12",
+        "machine"
+      ],
+      [
+        "L04",
+        "Walking Lunges",
+        "legs",
+        3,
+        "10_each_leg",
+        "dumbbell_or_bodyweight"
+      ],
+      [
+        "L05",
+        "Hamstring Curls",
+        "legs",
+        3,
+        "12-15",
+        "machine"
+      ],
+      [
+        "L06",
+        "Standing Calf Raises",
+        "legs",
+        4,
+        "12-15",
+        "machine_or_bodyweight"
+      ],
+      [
+        "U01",
+        "Incline Barbell Press",
+        "upper",
+        4,
+        "6-8",
+        "barbell"
+      ],
+      [
+        "U02",
+        "Weighted Pull-Ups",
+        "upper",
+        4,
+        "6-8",
+        "bodyweight_or_weighted"
+      ],
+      [
+        "U03",
+        "Dumbbell Chest Press",
+        "upper",
+        3,
+        "8-10",
+        "dumbbell"
+      ],
+      [
+        "U04",
+        "T-Bar Row or Machine Row",
+        "upper",
+        3,
+        "8-10",
+        "machine_or_barbell"
+      ],
+      [
+        "U05",
+        "Lateral Raises",
+        "upper",
+        3,
+        "12-15",
+        "dumbbell_or_cable"
+      ],
+      [
+        "U06",
+        "Skull Crushers",
+        "upper",
+        3,
+        "10-12",
+        "barbell_or_dumbbell"
+      ],
+      [
+        "U07",
+        "Hammer Curls",
+        "upper",
+        3,
+        "10-12",
+        "dumbbell"
+      ],
+      [
+        "LO01",
+        "Front Squat or Hack Squat",
+        "lower",
+        4,
+        "6-8",
+        "barbell_or_machine"
+      ],
+      [
+        "LO02",
+        "Hip Thrusts",
+        "lower",
+        4,
+        "8-12",
+        "barbell_or_machine"
+      ],
+      [
+        "LO03",
+        "Bulgarian Split Squats",
+        "lower",
+        3,
+        "8-10_each_leg",
+        "dumbbell_or_bodyweight"
+      ],
+      [
+        "LO04",
+        "Leg Curls",
+        "lower",
+        3,
+        "12-15",
+        "machine"
+      ],
+      [
+        "LO05",
+        "Seated Calf Raises",
+        "lower",
+        4,
+        "12-15",
+        "machine"
+      ],
+      [
+        "LO06",
+        "Hanging Leg Raises or Cable Crunch",
+        "lower",
+        3,
+        "12-15",
+        "bodyweight_or_cable"
+      ]
+    ],
+    "exercise_picker": {
+      "search_fields": [
+        "name",
+        "category",
+        "equipment"
+      ],
+      "filter_by_selected_session_category": true,
+      "allow_free_text_exercises": false,
+      "allow_duplicate_exercises": false,
+      "allow_user_custom_exercises": false,
+      "show_exercise_details": [
+        "sets",
+        "rep_range",
+        "equipment"
+      ],
+      "alternatives_must_be_from_catalog": true
+    },
+    "session_states": [
+      "scheduled",
+      "completed",
+      "missed",
+      "skipped",
+      "rescheduled",
+      "paused_injury"
+    ],
+    "adjustment_rules": {
+      "missed": "Move the same session to the next available weekday; shift subsequent incomplete sessions forward; preserve split order.",
+      "skip": "Ask whether to skip this session permanently or reschedule it; never silently discard it.",
+      "injury": "Let user flag affected body area or exercise; pause affected exercise and offer only catalog alternatives that do not target the flagged area; allow rest instead.",
+      "recovery_day": "Move the next incomplete session to the next available weekday.",
+      "weekends": "Never create or move workout events to Saturday or Sunday; carry them to Monday.",
+      "completed_sessions": "Never move or overwrite completed sessions.",
+      "calendar_sync": "Update existing Iron Log events by stable event ID instead of creating duplicates."
+    },
+    "calendar_event_fields": [
+      "title",
+      "date",
+      "start_time",
+      "duration_minutes",
+      "session_key",
+      "exercise_ids",
+      "exercise_prescriptions",
+      "status",
+      "notes",
+      "iron_log_session_id"
+    ],
+    "user_profile_defaults": {
+      "bodyweight_kg": 80,
+      "bench_press_one_rep_max_kg": 60,
+      "training_level": "moderate"
+    }
+  }
+}
