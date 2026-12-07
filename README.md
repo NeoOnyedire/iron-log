@@ -48,6 +48,7 @@ In Vercel → your project → **Settings → Environment Variables**, add:
 - `GOOGLE_CLIENT_SECRET` — from step 3
 - `ALLOWED_EMAIL` — your Google address. Only listed accounts can sign in (comma-separate for more than one)
 - `SESSION_SECRET` — 32+ random characters that sign the login cookie: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `APP_TIMEZONE` — optional, e.g. `Europe/London`. Decides which day a calendar event counts as. Defaults to `Africa/Johannesburg`
 - `CRON_SECRET` — any random string you make up. The cron endpoint refuses to run without it
 
 Redeploy after adding these so they take effect.
@@ -61,8 +62,13 @@ Redeploy after adding these so they take effect.
 From then on, the cron job (see `vercel.json`) re-runs the sync automatically, so unchecked
 exercises get carried onto your next gym day without you opening the app.
 
+## Data storage
+Workouts are stored one KV key per day (`workouts:YYYY-MM-DD`), so two devices only clash if they edit the same day.
+The app re-loads when you come back to the tab after 30 seconds away. An older single-blob `workouts` key is
+migrated automatically on first load, and kept as `workouts_backup`.
+
 ## How the sync logic works
-- It looks for a calendar event on each Mon/Tue/Thu/Fri/Sat and matches it purely by date
+- It looks for a calendar event on each Mon/Tue/Thu/Fri/Sat (days are judged in `APP_TIMEZONE`, not UTC) and matches it purely by date
   (whatever event already exists that day) — so keep one obvious gym event per gym day.
 - Anything in your weekly plan not checked off by the time its day has passed gets carried
   onto the next upcoming gym day's checklist, flagged as "(carried from X)".

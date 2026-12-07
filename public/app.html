@@ -156,6 +156,9 @@
   .goal-block{ padding:0 26px; }
   .goal-top{ display:flex; justify-content:space-between; font-size:13.5px; color:var(--text-muted); margin-bottom:8px; }
   .goal-bar{ height:10px; background:var(--bg); border:1px solid var(--line-strong); border-radius:1px; overflow:hidden; width:210px; max-width:36vw; }
+  .goal-done{ display:flex; align-items:center; gap:8px; margin-top:8px; font:700 18px var(--display); }
+  .goal-done[hidden]{ display:none; }
+  .goal-done img{ width:38px; height:38px; }
   .goal-fill{ height:100%; background:var(--btn); transition:width .4s ease; }
   .mini-stat{ padding:0 22px; text-align:left; border-left:1px solid var(--line); }
   .mini-stat b{ display:block; font:800 38px/1 var(--display); }
@@ -205,6 +208,18 @@
   @media (max-width:560px){ .add-form{ grid-template-columns:1fr 1fr; } }
   .day-meta-row{ display:grid; grid-template-columns:1fr 1fr 2fr; gap:10px; margin-top:16px; }
   @media (max-width:560px){ .day-meta-row{ grid-template-columns:1fr; } }
+  .last-hint{ margin:6px 0 0; min-height:1.4em; }
+  .rest-row{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .rest-label{ font-size:13px; color:var(--text-muted); margin-right:2px; }
+  .rest-row .btn.on{ background:var(--text); color:var(--accent-ink); border-color:var(--text); }
+  .rest-auto{ display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-muted); margin-left:6px; }
+  .rest-chip{ position:fixed; right:22px; bottom:22px; z-index:45; background:var(--btn); color:#fff; border:none; border-radius:var(--radius-s); padding:8px 16px; font:800 28px/1 var(--display); letter-spacing:.02em; cursor:pointer; box-shadow:0 0 0 2px var(--bg); }
+  .rest-chip[hidden]{ display:none; }
+  .rest-chip::after{ content:' stop'; font:600 13px "Barlow",sans-serif; opacity:.85; }
+  .rest-chip.done{ animation:flash .5s 3; }
+  @keyframes flash{ 50%{ background:var(--text); color:var(--accent-ink); } }
+  @media (prefers-reduced-motion: reduce){ .rest-chip.done{ animation:none; } }
+  @media (max-width:780px){ .rest-chip{ bottom:84px; right:14px; } }
   .template-quick{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 
   /* ---------------- lists ---------------- */
@@ -261,6 +276,8 @@
     background:var(--text); color:var(--accent-ink); padding:11px 20px;
     border-radius:var(--radius-s); font-size:14.5px; font-weight:600; transition:all .2s ease; pointer-events:none; z-index:50;
   }
+  .toast{ display:flex; align-items:center; gap:10px; }
+  .toast img{ width:36px; height:36px; margin:-6px 0 -6px -10px; }
   .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
 
   /* ---------------- mobile ---------------- */
@@ -308,6 +325,7 @@
         <div class="goal-block">
           <div class="goal-top"><span>Last 7 days</span><span id="goalText">0 / 4</span></div>
           <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+          <div class="goal-done" id="goalDone" hidden><img src="/mascot-happy.svg" alt=""><span>Weekly goal hit</span></div>
         </div>
         <div class="mini-stat"><b id="totalSessions">0</b><small>total sessions</small></div>
         <div class="mini-stat"><b id="longestStreak">0</b><small>longest streak</small></div>
@@ -346,17 +364,28 @@
           <div class="day-head"><h3 id="dayHeading">Today</h3></div>
           <div class="pill-group" id="categoryPills"></div>
           <div id="exList" style="margin-top:12px;"></div>
+          <div class="template-quick" id="planPrefill"></div>
           <div class="add-form">
-            <input type="text" id="exName" placeholder="Exercise (e.g. Bench press)">
+            <input type="text" id="exName" placeholder="Exercise (e.g. Bench press)" list="exNames" autocomplete="off">
             <input type="text" id="exSets" placeholder="Sets">
             <input type="text" id="exReps" placeholder="Reps">
             <input type="text" id="exWeight" placeholder="Weight">
             <button class="btn btn-primary btn-small" id="addExBtn">Add</button>
           </div>
+          <datalist id="exNames"></datalist>
+          <div class="footnote last-hint" id="lastHint" aria-live="polite"></div>
+          <div class="rest-row" id="restRow">
+            <span class="rest-label">Rest timer</span>
+            <button type="button" class="btn btn-ghost btn-small" data-rest="60">1:00</button>
+            <button type="button" class="btn btn-ghost btn-small" data-rest="90">1:30</button>
+            <button type="button" class="btn btn-ghost btn-small" data-rest="120">2:00</button>
+            <button type="button" class="btn btn-ghost btn-small" data-rest="180">3:00</button>
+            <label class="rest-auto"><input type="checkbox" id="restAuto"> Start after each add</label>
+          </div>
           <div class="template-quick" id="templateQuick"></div>
           <div class="day-meta-row">
             <div><label class="field">Duration (min)</label><input type="number" id="dayDuration" min="0" placeholder="45"></div>
-            <div><label class="field">Effort (RPE 1–10)</label><input type="number" id="dayRPE" min="1" max="10" placeholder="7"></div>
+            <div><label class="field">Effort (1–10)</label><input type="number" id="dayRPE" min="1" max="10" placeholder="7"></div>
             <div><label class="field">Notes</label><input type="text" id="dayNotes" placeholder="Felt strong, knee a little tight..."></div>
           </div>
         </div>
@@ -490,11 +519,12 @@
 </div>
 
 <nav class="bottom-nav" id="bottomNav"></nav>
+<button type="button" class="rest-chip" id="restChip" hidden aria-label="Stop rest timer"><span id="restChipText">0:00</span></button>
 <div class="toast" id="toast"></div>
 
 <script>
 /* =================== constants =================== */
-const STORAGE_KEYS = { workouts:'workouts', settings:'settings', templates:'templates', bodyweight:'bodyweight' };
+const STORAGE_KEYS = { settings:'settings', templates:'templates', bodyweight:'bodyweight' };
 const DOW = ['S','M','T','W','T','F','S'];
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CATEGORIES = [
@@ -553,7 +583,7 @@ function catInfo(key){ return CATEGORIES.find(c=>c.key===key); }
 
 /* =================== storage =================== */
 async function loadAll(){
-  workouts = await loadKey(STORAGE_KEYS.workouts, {});
+  workouts = await loadWorkouts();
   settings = await loadKey(STORAGE_KEYS.settings, { weeklyGoal:4, unit:'lb' });
   templates = await loadKey(STORAGE_KEYS.templates, {});
   bodyweight = await loadKey(STORAGE_KEYS.bodyweight, {});
@@ -576,7 +606,27 @@ async function saveKey(key, value){
     if(!r.ok) showToast('Save failed. Try again.');
   }catch(e){ showToast('Save failed. Check your connection.'); }
 }
-const saveWorkouts = () => saveKey(STORAGE_KEYS.workouts, workouts);
+/* Workouts are stored one key per day, so two devices only collide if they edit the same day. */
+async function loadWorkouts(){
+  try{
+    const r = await fetch('/api/workouts');
+    if(r.status === 401){ window.location.href = '/login'; return workouts; }
+    if(!r.ok){ showToast('Could not load workouts. Reload to retry.'); return workouts; }
+    return (await r.json()).workouts || {};
+  }catch(e){ showToast('Could not load workouts. Check your connection.'); return workouts; }
+}
+async function pushDays(map){
+  try{
+    const r = await fetch('/api/workouts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ days: map }) });
+    if(r.status === 401){ window.location.href = '/login'; return; }
+    if(!r.ok) showToast('Save failed. Try again.');
+  }catch(e){ showToast('Save failed. Check your connection.'); }
+}
+function dayIsEmpty(d){ return !d || (d.exercises.length === 0 && !d.category && !d.duration && !d.rpe && !d.notes); }
+function saveDay(k){
+  if(dayIsEmpty(workouts[k])){ delete workouts[k]; return pushDays({ [k]: null }); }
+  return pushDays({ [k]: workouts[k] });
+}
 const saveSettings = () => saveKey(STORAGE_KEYS.settings, settings);
 const saveTemplates = () => saveKey(STORAGE_KEYS.templates, templates);
 const saveBodyweight = () => saveKey(STORAGE_KEYS.bodyweight, bodyweight);
@@ -592,9 +642,11 @@ function isTrainingDay(day){
 
 /* =================== toast =================== */
 let toastTimer;
-function showToast(msg){
+function showToast(msg, face){
   const t = document.getElementById('toast');
-  t.textContent = msg;
+  t.textContent = '';
+  if(face){ const img = document.createElement('img'); img.src = `/mascot-${face}.svg`; img.alt = ''; t.appendChild(img); }
+  t.appendChild(document.createTextNode(msg));
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
@@ -671,7 +723,7 @@ function renderCategoryPills(){
       const d = getDay(selectedDate);
       d.category = d.category === cat ? null : cat;
       workouts[selectedDate] = d;
-      await saveWorkouts();
+      await saveDay(selectedDate);
       renderLogTab(); renderDashboard();
     });
   });
@@ -681,7 +733,7 @@ function renderTemplateQuick(){
   const wrap = document.getElementById('templateQuick');
   const keys = Object.keys(templates);
   if(keys.length === 0){ wrap.innerHTML = ''; return; }
-  wrap.innerHTML = '<span style="font-size:11.5px;color:var(--text-faint);align-self:center;">apply template:</span>' +
+  wrap.innerHTML = '<span style="font-size:13px;color:var(--text-muted);align-self:center;">Apply template</span>' +
     keys.map(id => `<button type="button" class="btn btn-ghost btn-small" data-tpl="${id}">${escapeHTML(templates[id].name)}</button>`).join('');
   wrap.querySelectorAll('[data-tpl]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -690,11 +742,107 @@ function renderTemplateQuick(){
       d.exercises = d.exercises.concat(tpl.exercises.map(e => ({...e})));
       if(!d.category) d.category = tpl.category;
       workouts[selectedDate] = d;
-      await saveWorkouts();
+      await saveDay(selectedDate);
       renderLogTab(); renderDashboard();
       showToast(`Applied "${tpl.name}"`);
     });
   });
+}
+
+const PLAN_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+function planForDate(k){ return ((typeof plan !== 'undefined' && plan[PLAN_KEYS[fromKey(k).getDay()]]) || []).filter(e => e.name && e.name.trim()); }
+function renderPlanPrefill(){
+  const wrap = document.getElementById('planPrefill');
+  const have = new Set(getDay(selectedDate).exercises.map(e => (e.name||'').trim().toLowerCase()));
+  const todo = planForDate(selectedDate).filter(e => !have.has(e.name.trim().toLowerCase()));
+  if(todo.length === 0){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<button type="button" class="btn btn-primary btn-small" id="planPrefillBtn">Add ${todo.length} from plan</button><span class="footnote" style="margin:0;align-self:center;">${todo.map(e => escapeHTML(e.name)).join(', ')}</span>`;
+  document.getElementById('planPrefillBtn').addEventListener('click', async () => {
+    const d = getDay(selectedDate);
+    d.exercises = d.exercises.concat(todo.map(e => ({ name:e.name.trim(), sets:e.sets||'', reps:e.reps||'', weight:e.weight||'' })));
+    workouts[selectedDate] = d;
+    await saveDay(selectedDate);
+    renderLogTab(); renderDashboard();
+    showToast(`Added ${todo.length} from plan`);
+  });
+}
+
+/* last time you did this exercise */
+function lastEntryFor(name){
+  const key = (name||'').trim().toLowerCase();
+  if(!key) return null;
+  for(const k of Object.keys(workouts).sort().reverse()){
+    const list = workouts[k].exercises;
+    for(let i = list.length-1; i >= 0; i--){
+      if((list[i].name||'').trim().toLowerCase() === key) return { ex:list[i], dateKey:k };
+    }
+  }
+  return null;
+}
+let autoFilledFor = null;
+function onExNameInput(){
+  const ids = ['exSets','exReps','exWeight'];
+  const key = document.getElementById('exName').value.trim().toLowerCase();
+  const hint = document.getElementById('lastHint');
+  if(autoFilledFor && key !== autoFilledFor){ ids.forEach(id => document.getElementById(id).value = ''); autoFilledFor = null; }
+  const last = lastEntryFor(key);
+  if(!last){ hint.textContent = ''; return; }
+  const bits = [last.ex.sets && `${last.ex.sets} sets`, last.ex.reps && `${last.ex.reps} reps`, last.ex.weight].filter(Boolean).join(' · ');
+  hint.textContent = `Last time (${shortDate(last.dateKey)}): ${bits || 'no details'}`;
+  if(ids.every(id => !document.getElementById(id).value)){
+    document.getElementById('exSets').value = last.ex.sets || '';
+    document.getElementById('exReps').value = last.ex.reps || '';
+    document.getElementById('exWeight').value = last.ex.weight || '';
+    autoFilledFor = key;
+  }
+}
+function refreshExNames(){
+  document.getElementById('exNames').innerHTML = Array.from(allExerciseNames().values()).map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
+}
+
+/* rest timer */
+let restEnd = 0, restInterval = null, audioCtx = null;
+function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+let restSecs = Number(lsGet('il_rest_sec', 90)) || 90;
+function fmtClock(s){ return Math.floor(s/60) + ':' + pad(s%60); }
+function markRestPresets(){ document.querySelectorAll('[data-rest]').forEach(b => b.classList.toggle('on', Number(b.dataset.rest) === restSecs)); }
+function beep(){
+  if(!audioCtx) return;
+  try{
+    audioCtx.resume();
+    [0, 0.3].forEach(off => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + off;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+      o.start(t); o.stop(t+0.25);
+    });
+  }catch(e){}
+}
+function stopRest(){
+  clearInterval(restInterval); restInterval = null; restEnd = 0;
+  const chip = document.getElementById('restChip'); chip.hidden = true; chip.classList.remove('done');
+}
+function restTick(){
+  if(!restEnd) return;
+  const left = Math.ceil((restEnd - Date.now())/1000);
+  if(left <= 0){
+    stopRest(); beep();
+    try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+    showToast('Rest over. Next set.');
+    return;
+  }
+  document.getElementById('restChipText').textContent = fmtClock(left);
+}
+function startRest(sec){
+  stopRest();
+  try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){}
+  restSecs = sec; lsSet('il_rest_sec', sec); markRestPresets();
+  restEnd = Date.now() + sec*1000;
+  document.getElementById('restChip').hidden = false;
+  restTick();
+  restInterval = setInterval(restTick, 250);
 }
 
 function renderDayPanel(){
@@ -726,6 +874,8 @@ function renderDayPanel(){
   document.getElementById('dayNotes').value = day.notes || '';
   renderCategoryPills();
   renderTemplateQuick();
+  renderPlanPrefill();
+  refreshExNames();
 }
 
 async function addExercise(k, ex){
@@ -733,14 +883,14 @@ async function addExercise(k, ex){
   day.exercises.push(ex);
   if(!day.category) day.category = 'push';
   workouts[k] = day;
-  await saveWorkouts();
+  await saveDay(k);
   renderLogTab(); renderDashboard();
 }
 async function removeExercise(k, idx){
   const day = getDay(k);
   day.exercises.splice(idx,1);
   workouts[k] = day;
-  await saveWorkouts();
+  await saveDay(k);
   renderLogTab(); renderDashboard();
 }
 async function updateDayMeta(){
@@ -749,7 +899,7 @@ async function updateDayMeta(){
   day.rpe = document.getElementById('dayRPE').value;
   day.notes = document.getElementById('dayNotes').value;
   workouts[selectedDate] = day;
-  await saveWorkouts();
+  await saveDay(selectedDate);
 }
 
 function renderLogTab(){
@@ -796,6 +946,7 @@ function renderDashboard(){
   const goal = settings.weeklyGoal || 4;
   document.getElementById('goalText').textContent = `${weekCount} / ${goal}`;
   document.getElementById('goalFill').style.width = Math.min(100,(weekCount/goal)*100)+'%';
+  document.getElementById('goalDone').hidden = weekCount < goal;
 
   const keys = Object.keys(workouts).filter(k=>isTrainingDay(workouts[k])).sort().reverse().slice(0,8);
   const rec = document.getElementById('recentList');
@@ -987,7 +1138,7 @@ function renderTemplateList(){
     day.exercises = day.exercises.concat(tpl.exercises.map(e => ({...e})));
     if(!day.category) day.category = tpl.category;
     workouts[targetDate] = day;
-    await saveWorkouts();
+    await saveDay(targetDate);
     showToast(`Applied "${tpl.name}" to ${shortDate(targetDate)}`);
     if(targetDate === selectedDate) renderLogTab();
     renderDashboard();
@@ -1045,15 +1196,33 @@ document.getElementById('addExBtn').addEventListener('click', async () => {
   if(!name) return;
   const ex = { name, sets:document.getElementById('exSets').value.trim(), reps:document.getElementById('exReps').value.trim(), weight:document.getElementById('exWeight').value.trim() };
   ['exName','exSets','exReps','exWeight'].forEach(id => document.getElementById(id).value='');
+  autoFilledFor = null; document.getElementById('lastHint').textContent = '';
   const prevPRs = computePRs();
   await addExercise(selectedDate, ex);
   const key = name.trim().toLowerCase();
   const newPRs = computePRs();
   if(newPRs[key] && (!prevPRs[key] || newPRs[key].weight > prevPRs[key].weight) && newPRs[key].weight != null){
-    showToast(`New PR: ${name} ${newPRs[key].weight}${settings.unit==='kg'?'kg':'lb'}`);
+    showToast(`New PR: ${name} ${newPRs[key].weight}${settings.unit==='kg'?'kg':'lb'}`, 'happy');
   }
+  if(document.getElementById('restAuto').checked) startRest(restSecs);
   document.getElementById('exName').focus();
 });
+document.getElementById('exName').addEventListener('input', onExNameInput);
+document.querySelectorAll('[data-rest]').forEach(b => b.addEventListener('click', () => startRest(Number(b.dataset.rest))));
+document.getElementById('restChip').addEventListener('click', stopRest);
+document.getElementById('restAuto').checked = lsGet('il_rest_auto', '0') === '1';
+document.getElementById('restAuto').addEventListener('change', e => lsSet('il_rest_auto', e.target.checked ? '1' : '0'));
+markRestPresets();
+document.addEventListener('visibilitychange', async () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  restTick();
+  if(Date.now() - hiddenAt < 30000) return;
+  workouts = await loadWorkouts();
+  renderDashboard();
+  if(activeTab === 'log') renderLogTab();
+  if(activeTab === 'progress') renderProgressTab();
+});
+let hiddenAt = 0;
 document.getElementById('exName').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('addExBtn').click(); });
 ['dayDuration','dayRPE','dayNotes'].forEach(id => document.getElementById(id).addEventListener('change', updateDayMeta));
 
@@ -1092,11 +1261,16 @@ document.getElementById('restoreInput').addEventListener('change', async e => {
   try{
     const text = await file.text();
     const data = JSON.parse(text);
+    const oldDays = Object.keys(workouts);
     if(data.workouts) workouts = data.workouts;
     if(data.settings) settings = data.settings;
     if(data.templates) templates = data.templates;
     if(data.bodyweight) bodyweight = data.bodyweight;
-    await Promise.all([saveWorkouts(), saveSettings(), saveTemplates(), saveBodyweight()]);
+    if(data.workouts){
+      const map = {}; oldDays.forEach(k => map[k] = null); Object.keys(workouts).forEach(k => map[k] = workouts[k]);
+      await pushDays(map);
+    }
+    await Promise.all([saveSettings(), saveTemplates(), saveBodyweight()]);
     renderEverything();
     showToast('Backup restored');
   }catch(err){ showToast('That file is not a valid backup.'); }
@@ -1104,8 +1278,9 @@ document.getElementById('restoreInput').addEventListener('change', async e => {
 });
 document.getElementById('resetBtn').addEventListener('click', async () => {
   if(!confirm('This erases all logged workouts, templates and body weight entries. Continue?')) return;
+  const wipe = {}; Object.keys(workouts).forEach(k => wipe[k] = null);
   workouts = {}; templates = {}; bodyweight = {}; settings = { weeklyGoal:4, unit:'lb' };
-  await Promise.all([saveWorkouts(), saveSettings(), saveTemplates(), saveBodyweight()]);
+  await Promise.all([pushDays(wipe), saveSettings(), saveTemplates(), saveBodyweight()]);
   renderEverything();
   showToast('All data erased');
 });
