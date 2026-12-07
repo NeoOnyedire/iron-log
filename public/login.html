@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Iron Log</title>
+<meta name="theme-color" content="#B91E1E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+  @font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format("woff2");}
+  @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format("woff2");}
+  :root{ --bg:#141112; --surface:#1D1A1B; --line:rgba(243,239,230,.12); --text:#F3EFE6; --muted:#A39B98; --red:#C9211F; --red-hover:#DD2D2A; --ok:#6FBF8B; --bad:#FF7A6B; --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);color:var(--text);font:15px/1.5 "Barlow",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:minmax(300px,42%) 1fr;min-height:100vh}
+  .left{background:#B91E1E;display:flex;align-items:center;justify-content:center;padding:40px;position:relative}
+  .left img{width:min(280px,70%);height:auto;filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
+  .left .tag{position:absolute;left:32px;bottom:28px;font:800 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#FBF3EC}
+  .right{display:flex;align-items:center;padding:48px clamp(24px,6vw,88px)}
+  .box{width:100%;max-width:440px}
+  h1{font:800 56px/.95 var(--display);text-transform:uppercase;margin:0 0 10px}
+  p{margin:0 0 20px;color:var(--muted)}
+  .btn{display:inline-block;border:0;border-radius:3px;background:var(--red);color:#fff;font:600 16px "Barlow",sans-serif;padding:13px 22px;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--red-hover)}
+  .btn[aria-disabled=true]{background:#3a3435;color:var(--muted);pointer-events:none}
+  .btn:focus-visible,.copy:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+  .err{display:none;margin:0 0 18px;padding:10px 12px;border-left:4px solid var(--bad);background:rgba(255,122,107,.1);color:var(--text)}
+  .setup{display:none;margin-top:30px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+  .setup h2{font:700 22px/1.1 var(--display);margin:0 0 12px}
+  .setup ul{list-style:none;margin:0 0 14px;padding:0}
+  .setup li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .setup li:last-child{border-bottom:0}
+  .mark{flex:0 0 18px;font-weight:700}
+  .done .mark{color:var(--ok)} .todo .mark{color:var(--bad)}
+  code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:2px}
+  .uri{display:flex;gap:8px;align-items:stretch;margin-top:6px}
+  .uri code{flex:1;padding:8px 10px;overflow-wrap:anywhere}
+  .copy{background:transparent;border:1px solid rgba(243,239,230,.25);color:var(--text);border-radius:3px;padding:0 12px;font:600 13.5px "Barlow",sans-serif;cursor:pointer}
+  .copy:hover{border-color:var(--text)}
+  small{color:var(--muted);display:block;margin-top:14px;font-size:13px;max-width:56ch}
+  @media(max-width:760px){
+    body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .left{padding:26px 20px 20px} .left img{width:130px} .left .tag{display:none}
+    .right{align-items:flex-start;padding:28px 20px 40px} h1{font-size:46px}
+  }
+</style>
+</head>
+<body>
+<div class="left">
+  <img src="/mascot.svg" alt="Bell, the Iron Log kettlebell">
+  <div class="tag">Iron Log</div>
+</div>
+<main class="right">
+  <div class="box">
+    <h1>Sign in</h1>
+    <p>Use the Google account you allowed for this app. The same sign-in connects your calendar.</p>
+    <div class="err" id="err" role="alert"></div>
+    <a class="btn" id="go" href="/api/auth/google/start">Sign in with Google</a>
+
+    <section class="setup" id="setup" aria-labelledby="setupTitle">
+      <h2 id="setupTitle">Finish setup first</h2>
+      <ul id="steps"></ul>
+      <div id="uriBlock">
+        Add this as an authorised redirect URI on your Google OAuth client:
+        <div class="uri"><code id="uri"></code><button class="copy" id="copy" type="button">Copy</button></div>
+      </div>
+      <small>Set variables in Vercel under Settings, Environment Variables, then redeploy. Full steps are in the README.</small>
+    </section>
+  </div>
+</main>
+<script>
+const MESSAGES = {
+  denied:'Google sign-in was cancelled.',
+  state:'That sign-in link expired. Try again.',
+  not_allowed:'That Google account is not on the allowed list. Check ALLOWED_EMAIL.',
+  failed:'Google sign-in failed. Try again.',
+  setup:'Setup is not finished. Complete the steps below.'
+};
+const code = new URLSearchParams(location.search).get('error');
+if(code){ const e=document.getElementById('err'); e.textContent = MESSAGES[code] || MESSAGES.failed; e.style.display='block'; }
+
+const STEPS = [
+  ['kv','Vercel KV store connected','KV_REST_API_URL and KV_REST_API_TOKEN'],
+  ['google','Google OAuth credentials','GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET'],
+  ['allowed','Allowed account','ALLOWED_EMAIL (your Google address)'],
+  ['session','Session secret','SESSION_SECRET, 32 or more characters'],
+  ['cron','Cron secret','CRON_SECRET, for the twice-daily sync']
+];
+fetch('/api/auth/status').then(r=>r.json()).then(s=>{
+  const missing = STEPS.filter(([k])=>!s[k]);
+  document.getElementById('steps').innerHTML = STEPS.map(([k,label,detail]) =>
+    `<li class="${s[k]?'done':'todo'}"><span class="mark">${s[k]?'✓':'✗'}</span><span><b>${label}</b><br><span style="color:var(--muted)">${detail}</span></span></li>`).join('');
+  document.getElementById('uri').textContent = s.redirectUri;
+  document.getElementById('copy').onclick = async function(){ try{ await navigator.clipboard.writeText(s.redirectUri); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);}catch(e){} };
+  const blocking = ['google','allowed','session'].some(k=>!s[k]);
+  if(missing.length){ document.getElementById('setup').style.display='block'; }
+  if(blocking){ document.getElementById('go').setAttribute('aria-disabled','true'); }
+}).catch(()=>{});
+</script>
+</body>
+</html>

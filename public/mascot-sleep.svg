@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img" aria-label="Bell, the Iron Log kettlebell"><ellipse cx="100" cy="212" rx="70" ry="6" fill="#000" opacity=".3"/>
+<path d="M58 104 L58 56 Q58 28 86 28 L114 28 Q142 28 142 56 L142 104" fill="none" stroke="#141112" stroke-width="30" stroke-linejoin="round"/>
+<path d="M58 104 L58 56 Q58 28 86 28 L114 28 Q142 28 142 56 L142 104" fill="none" stroke="#9A9293" stroke-width="18" stroke-linejoin="round"/>
+<path d="M66 100 L66 58 Q66 38 86 38 L100 38" fill="none" stroke="#C9C2C3" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<clipPath id="b"><path d="M22 150 C22 96 58 66 100 66 C142 66 178 96 178 150 C178 186 164 205 150 205 L50 205 C36 205 22 186 22 150 Z"/></clipPath>
+<path d="M22 150 C22 96 58 66 100 66 C142 66 178 96 178 150 C178 186 164 205 150 205 L50 205 C36 205 22 186 22 150 Z" fill="#A91B1B"/>
+<ellipse cx="90" cy="128" rx="82" ry="76" fill="#D92B2B" clip-path="url(#b)"/>
+<path d="M22 150 C22 96 58 66 100 66 C142 66 178 96 178 150 C178 186 164 205 150 205 L50 205 C36 205 22 186 22 150 Z" fill="none" stroke="#141112" stroke-width="7" stroke-linejoin="round"/>
+<path d="M40 128 C42 104 58 88 78 82" fill="none" stroke="#F26A62" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+
+<path d="M58 134 Q74 146 90 134 M110 134 Q126 146 142 134" fill="none" stroke="#141112" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="100" cy="166" rx="7" ry="6" fill="#141112"/>
+<path d="M150 56 h16 l-16 18 h16 M170 30 h11 l-11 13 h11" fill="none" stroke="#F3EFE6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>

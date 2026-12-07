@@ -6,9 +6,11 @@ a weekly exercise plan, and two-way Google Calendar sync.
 ## What's in here
 
 - `public/app.html` — the whole front-end (vanilla JS, no build step for the UI itself); served at `/` via a rewrite in `next.config.js`
-- `public/` — favicon, PWA icons, `manifest.webmanifest`, `og-image.png`, `logo.svg`, `mark.svg` and self-hosted Barlow fonts (`fonts/`)
+- `public/` — mascot (`mascot*.svg`), favicon, PWA icons, `manifest.webmanifest`, `og-image.png`, `logo.svg`, `mark.svg` and self-hosted Barlow fonts (`fonts/`)
 - `pages/api/storage.js` — key/value storage backing the app. Only the app's own keys are allowed; the stored Google token cannot be read or written through it
-- `pages/api/auth/google/*` — Google OAuth login flow
+- `pages/api/auth/*` — Google sign-in (login + Calendar consent), logout, and a public setup-status check used by the login page
+- `middleware.js`, `lib/session.js` — signed-cookie session (30 days); everything except the login page, auth routes and cron is behind it
+- `public/login.html` — sign-in page with a setup checklist
 - `pages/api/calendar/*` — manual sync trigger + connection status
 - `pages/api/cron/sync.js` — the same sync logic, triggered on a schedule
 - `lib/` — shared helpers (KV storage, Google API calls, sync logic)
@@ -37,18 +39,21 @@ nothing to copy by hand.
 4. **APIs & Services → Credentials → Create Credentials → OAuth client ID**, type "Web application".
 5. Under **Authorized redirect URIs**, add:
    `https://YOUR-DEPLOYED-DOMAIN/api/auth/google/callback`
+   (and `http://localhost:3000/api/auth/google/callback` for local dev). The login page shows the exact URI to copy.
 6. Copy the generated **Client ID** and **Client Secret**.
 
 ### 4. Set environment variables
 In Vercel → your project → **Settings → Environment Variables**, add:
 - `GOOGLE_CLIENT_ID` — from step 3
 - `GOOGLE_CLIENT_SECRET` — from step 3
-- `CRON_SECRET` — any random string you make up (protects the cron endpoint from strangers)
+- `ALLOWED_EMAIL` — your Google address. Only listed accounts can sign in (comma-separate for more than one)
+- `SESSION_SECRET` — 32+ random characters that sign the login cookie: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `CRON_SECRET` — any random string you make up. The cron endpoint refuses to run without it
 
 Redeploy after adding these so they take effect.
 
-### 5. Connect and set your plan
-1. Open the deployed site → **Settings** tab → **Connect Google Calendar** → sign in and approve access.
+### 5. Sign in and set your plan
+1. Open the deployed site and choose **Sign in with Google**. If a step is missing, the login page lists it. One consent screen both logs you in and connects Calendar.
 2. Go to the **Plan** tab and enter what you want to do on Monday/Tuesday/Thursday/Friday/Saturday.
 3. Click **Sync now** once to confirm it finds your existing gym events and writes the checklist
    into their descriptions.
@@ -63,10 +68,6 @@ exercises get carried onto your next gym day without you opening the app.
   onto the next upcoming gym day's checklist, flagged as "(carried from X)".
 - The checklist is written into the event's **description**, under a `— Iron Log plan —` marker,
   so anything you'd already written there is preserved above it.
-
-## Heads-up: no login
-Anyone who knows your URL can read and edit your workout data and press Sync. Fine for a personal project
-with an unshared URL; if you want it locked down, put Vercel Deployment Protection (Settings -> Deployment Protection) in front of it.
 
 ## Theme
 Colours are CSS variables at the top of `public/app.html` (`--sidebar`, `--btn`, `--accent`, `--cat-*`).

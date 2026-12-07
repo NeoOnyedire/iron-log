@@ -1,15 +1,12 @@
 const { runSync } = require('../../../lib/sync');
 
 export default async function handler(req, res) {
-  if (process.env.CRON_SECRET) {
-    const auth = req.headers.authorization;
-    if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
-      return res.status(401).json({ error: 'unauthorized' });
-    }
+  // Vercel sends `Authorization: Bearer $CRON_SECRET` when CRON_SECRET is set.
+  if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+    return res.status(401).json({ error: 'unauthorized' });
   }
   try {
-    const result = await runSync();
-    res.status(200).json(result);
+    res.status(200).json(await runSync());
   } catch (e) {
     res.status(500).json({ ok: false, error: String((e && e.message) || e) });
   }

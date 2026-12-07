@@ -132,6 +132,8 @@
   label.field{ display:block; font-size:13px; color:var(--text-muted); margin-bottom:5px; }
 
   .empty-note{ color:var(--text-muted); font-size:14px; padding:10px 0; }
+  .empty-note.with-mascot{ display:flex; align-items:center; gap:14px; padding:6px 0; }
+  .empty-note.with-mascot img{ width:64px; height:auto; flex-shrink:0; }
 
   /* ---------------- category chips ---------------- */
   .pill-group{ display:flex; gap:6px; flex-wrap:wrap; }
@@ -474,6 +476,11 @@
           </div>
         </div>
         <div class="settings-block">
+          <h4>Account</h4>
+          <p class="footnote" style="margin-top:0;">Signed in with Google. Sessions last 30 days.</p>
+          <div class="ics-row"><button class="btn btn-ghost btn-small" id="logoutBtn">Sign out</button></div>
+        </div>
+        <div class="settings-block">
           <h4>Reset</h4>
           <button class="btn btn-danger-ghost btn-small" id="resetBtn">Erase all data</button>
         </div>
@@ -541,6 +548,7 @@ function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; 
 function prettyDate(k){ return fromKey(k).toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric' }); }
 function shortDate(k){ return fromKey(k).toLocaleDateString(undefined,{ month:'short', day:'numeric' }); }
 function escapeHTML(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function emptyNote(text, face){ return `<div class="empty-note with-mascot"><img src="/mascot${face?'-'+face:''}.svg" alt=""><span>${text}</span></div>`; }
 function catInfo(key){ return CATEGORIES.find(c=>c.key===key); }
 
 /* =================== storage =================== */
@@ -553,6 +561,7 @@ async function loadAll(){
 async function loadKey(key, fallback){
   try{
     const r = await fetch('/api/storage?key='+encodeURIComponent(key));
+    if(r.status === 401){ window.location.href = '/login'; return fallback; }
     if(!r.ok) return fallback;
     const data = await r.json();
     return (data.value === null || data.value === undefined) ? fallback : data.value;
@@ -790,7 +799,7 @@ function renderDashboard(){
 
   const keys = Object.keys(workouts).filter(k=>isTrainingDay(workouts[k])).sort().reverse().slice(0,8);
   const rec = document.getElementById('recentList');
-  rec.innerHTML = keys.length===0 ? '<div class="empty-note">No sessions yet. Use Log today to add one.</div>' :
+  rec.innerHTML = keys.length===0 ? emptyNote('No sessions yet. Use Log today to add one.','sleep') :
     keys.map(k => {
       const day = workouts[k];
       const cat = day.category ? catInfo(day.category) : null;
@@ -870,7 +879,7 @@ function renderProgressTab(){
   const prs = computePRs();
   const prList = document.getElementById('prList');
   const entries = Object.values(prs).sort((a,b) => fromKey(b.dateKey) - fromKey(a.dateKey));
-  prList.innerHTML = entries.length===0 ? '<div class="empty-note">Records appear once you log an exercise with a weight.</div>' :
+  prList.innerHTML = entries.length===0 ? emptyNote('Records appear once you log an exercise with a weight.','sleep') :
     entries.map(pr => {
       const isRecent = (today - fromKey(pr.dateKey))/86400000 <= 7;
       return `<div class="pr-row">
@@ -949,7 +958,7 @@ function resetTplForm(){
 function renderTemplateList(){
   const wrap = document.getElementById('templateList');
   const ids = Object.keys(templates);
-  if(ids.length === 0){ wrap.innerHTML = '<div class="empty-note">No templates saved.</div>'; return; }
+  if(ids.length === 0){ wrap.innerHTML = emptyNote('No templates saved.','sleep'); return; }
   wrap.innerHTML = ids.map(id => {
     const t = templates[id];
     const cat = catInfo(t.category);
@@ -1211,7 +1220,7 @@ async function renderPlanWeekView(){
           ${escapeHTML(ex.name)}${ex.sets?` — ${escapeHTML(ex.sets)}x${escapeHTML(ex.reps||'?')}`:''}${ex.weight?` @ ${escapeHTML(ex.weight)}`:''}
         </label>`).join('')}
     </div>`;
-  }).join('') || '<div class="empty-note">No exercises in your plan. Add them under Edit your weekly plan.</div>';
+  }).join('') || emptyNote('No exercises in your plan. Add them under Edit your weekly plan.','sleep');
   el.querySelectorAll('[data-planex]').forEach(cb => cb.addEventListener('change', async () => {
     const day = cb.getAttribute('data-planday');
     const exId = cb.getAttribute('data-planex');
@@ -1239,7 +1248,7 @@ async function refreshGcalStatus(){
     const syncBtn = document.getElementById('gcalSyncBtn');
     if(data.connected){
       statusEl.textContent = 'Connected. The server syncs twice a day. You can also sync now.';
-      connectBtn.textContent = 'Reconnect';
+      connectBtn.textContent = 'Reconnect Google';
       syncBtn.style.display = '';
     } else {
       statusEl.textContent = 'Not connected. Connect to sync your Mon, Tue, Thu, Fri and Sat gym events.';
@@ -1250,6 +1259,7 @@ async function refreshGcalStatus(){
     document.getElementById('gcalStatusText').textContent = 'Could not check the connection.';
   }
 }
+document.getElementById('logoutBtn').addEventListener('click', async () => { try{ await fetch('/api/auth/logout',{method:'POST'}); }catch(e){} window.location.href = '/login'; });
 document.getElementById('gcalConnectBtn').addEventListener('click', () => { window.location.href = '/api/auth/google/start'; });
 document.getElementById('gcalSyncBtn').addEventListener('click', async () => {
   const resultEl = document.getElementById('gcalSyncResult');

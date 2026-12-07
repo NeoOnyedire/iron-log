@@ -3,7 +3,10 @@ module.exports = {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() {
-    return [{ source: '/', destination: '/app.html' }];
+    return [
+      { source: '/', destination: '/app.html' },
+      { source: '/login', destination: '/login.html' },
+    ];
   },
   async headers() {
     return [
