@@ -84,7 +84,7 @@ const code = new URLSearchParams(location.search).get('error');
 if(code){ const e=document.getElementById('err'); e.textContent = MESSAGES[code] || MESSAGES.failed; e.style.display='block'; }
 
 const STEPS = [
-  ['kv','Vercel KV store connected','KV_REST_API_URL and KV_REST_API_TOKEN'],
+  ['database','Neon database connected','DATABASE_URL'],
   ['google','Google OAuth credentials','GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET'],
   ['allowed','Allowed account','ALLOWED_EMAIL (your Google address)'],
   ['session','Session secret','SESSION_SECRET, 32 or more characters'],
@@ -96,7 +96,7 @@ fetch('/api/auth/status').then(r=>r.json()).then(s=>{
     `<li class="${s[k]?'done':'todo'}"><span class="mark">${s[k]?'✓':'✗'}</span><span><b>${label}</b><br><span style="color:var(--muted)">${detail}</span></span></li>`).join('');
   document.getElementById('uri').textContent = s.redirectUri;
   document.getElementById('copy').onclick = async function(){ try{ await navigator.clipboard.writeText(s.redirectUri); this.textContent='Copied'; setTimeout(()=>this.textContent='Copy',1500);}catch(e){} };
-  const blocking = ['google','allowed','session'].some(k=>!s[k]);
+  const blocking = ['database','google','allowed','session'].some(k=>!s[k]);
   if(missing.length){ document.getElementById('setup').style.display='block'; }
   if(blocking){ document.getElementById('go').setAttribute('aria-disabled','true'); }
 }).catch(()=>{});

@@ -7,13 +7,13 @@ a weekly exercise plan, and two-way Google Calendar sync.
 
 - `public/app.html` — the whole front-end (vanilla JS, no build step for the UI itself); served at `/` via a rewrite in `next.config.js`
 - `public/` — mascot (`mascot*.svg`), favicon, PWA icons, `manifest.webmanifest`, `og-image.png`, `logo.svg`, `mark.svg` and self-hosted Barlow fonts (`fonts/`)
-- `pages/api/storage.js` — key/value storage backing the app. Only the app's own keys are allowed; the stored Google token cannot be read or written through it
+- `pages/api/storage.js` — Neon PostgreSQL storage backing the app. Only the app's own keys are allowed; the stored Google token cannot be read or written through it
 - `pages/api/auth/*` — Google sign-in (login + Calendar consent), logout, and a public setup-status check used by the login page
 - `middleware.js`, `lib/session.js` — signed-cookie session (30 days); everything except the login page, auth routes and cron is behind it
 - `public/login.html` — sign-in page with a setup checklist
 - `pages/api/calendar/*` — manual sync trigger + connection status
 - `pages/api/cron/sync.js` — the same sync logic, triggered on a schedule
-- `lib/` — shared helpers (KV storage, Google API calls, sync logic)
+- `lib/` — shared helpers (Neon storage, Google API calls, sync logic)
 - `vercel.json` — cron schedule (twice daily, tuned for SAST / UTC+2 — adjust if you're elsewhere)
 
 ## Setup
@@ -26,10 +26,8 @@ vercel --prod
 ```
 (or connect the repo in the Vercel dashboard). Note the URL you get, e.g. `https://iron-log-yourname.vercel.app`.
 
-### 2. Add storage (Vercel KV)
-In your Vercel project → **Storage** tab → create a KV database → connect it to this project.
-This automatically adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` as environment variables —
-nothing to copy by hand.
+### 2. Add storage (Neon PostgreSQL)
+Create a project in [Neon](https://neon.tech/). In the Neon dashboard, open **Connect** and copy the pooled connection string. Add it to Vercel as `DATABASE_URL`. The app creates its `iron_log_kv` table automatically on first use. Keep this connection string private.
 
 ### 3. Create Google OAuth credentials
 1. Go to [Google Cloud Console](https://console.cloud.google.com/) → create a project (or use an existing one).
@@ -44,6 +42,7 @@ nothing to copy by hand.
 
 ### 4. Set environment variables
 In Vercel → your project → **Settings → Environment Variables**, add:
+- `DATABASE_URL` — pooled Neon PostgreSQL connection string
 - `GOOGLE_CLIENT_ID` — from step 3
 - `GOOGLE_CLIENT_SECRET` — from step 3
 - `ALLOWED_EMAIL` — your Google address. Only listed accounts can sign in (comma-separate for more than one)
@@ -63,9 +62,8 @@ From then on, the cron job (see `vercel.json`) re-runs the sync automatically, s
 exercises get carried onto your next gym day without you opening the app.
 
 ## Data storage
-Workouts are stored one KV key per day (`workouts:YYYY-MM-DD`), so two devices only clash if they edit the same day.
-The app re-loads when you come back to the tab after 30 seconds away. An older single-blob `workouts` key is
-migrated automatically on first load, and kept as `workouts_backup`.
+Workouts are stored one PostgreSQL row per day (`workouts:YYYY-MM-DD` in `iron_log_kv`), so two devices only clash if they edit the same day.
+The app re-loads when you come back to the tab after 30 seconds away. An older single-blob `workouts` record is migrated automatically on first load, and kept as `workouts_backup`.
 
 ## How the sync logic works
 - It looks for a calendar event on each Mon/Tue/Thu/Fri/Sat (days are judged in `APP_TIMEZONE`, not UTC) and matches it purely by date

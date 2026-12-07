@@ -6,7 +6,7 @@ export default function handler(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
-    kv: !!(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+    database: !!process.env.DATABASE_URL,
     google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     session: secretOk(),
     allowed: allowedEmails().length > 0,
