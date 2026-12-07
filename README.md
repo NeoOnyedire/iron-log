@@ -90,3 +90,16 @@ npm run dev
 The project includes `training-program.json` with the Push / Pull / Legs / Upper / Lower exercise catalogue and weekday-only scheduling rules. `GET /api/training-plan` returns the programme and persisted schedule. `POST /api/training-plan` supports `{ action: "initialize", startDate: "YYYY-MM-DD", startTime: "17:00", durationMinutes: 60 }` and `{ action: "adjust", sessionId, adjustment: "complete|missed|recovery|reschedule|skip|injury", details: {} }`. Schedule state is persisted in Neon through the existing storage adapter. Saturday and Sunday are excluded.
 
 **Calendar note:** This package prepares and persists the three-month training schedule and adjustment state. It does not yet create/update Google Calendar events for every generated session; that requires wiring the schedule records to the Google Calendar events API and retaining event IDs for idempotent updates. The existing Google Calendar sync flow remains intact.
+
+
+## Iron Log 2.0: Coach
+
+The **Coach** tab replaces what a personal trainer tracks. It reads your logged history and tells you what to lift next, and why.
+
+- **Engine:** `lib/coach.js` (pure functions, tested with `npm test`). API: `GET /api/coach` (recommendations + dashboard), `POST /api/coach` (injuries and notes, stored under `coach_state` in Neon).
+- **Double progression:** hit the top of the rep range on every set -> add weight (a bigger jump if every set is 2+ reps over). Inside the range -> same weight, aim for more reps. Under the minimum once -> repeat; badly under, or twice in a row -> lower the weight. Four stuck sessions -> reset 10% lighter.
+- **Time off:** under 14 days changes nothing; 14-27 days -5%, 28-55 days -10%, 56+ days -15%. Skipping only one lift while still training just repeats its weight.
+- **Pain / fatigue:** tick *Pain* when logging and the next target drops ~10%; *Felt too hard* blocks a progression. Flag an injury area under Recovery & injuries and lifts using it go on hold; after you mark it recovered the coach restarts at ~80% and holds for two sessions.
+- **Logging:** log per set on the Coach tab (stored as `setLog` on the normal day record, so existing logs and the old Log tab keep working). Old entries like `4 sets, 8 reps, 40 kg` are understood. Rep lists such as `8, 8, 7, 6` work in the Log tab too.
+- **Calendar:** the sync also writes the next sessions' coach targets into your gym events under `— Iron Log coach —`.
+- **Units:** the coach uses the unit in Settings (defaults to kg unless Settings says lb). Load jumps are constants at the top of `lib/coach.js`.

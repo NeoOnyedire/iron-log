@@ -293,6 +293,51 @@
     .bottom-nav .nav-item{ flex-direction:column; gap:3px; font-size:11.5px; padding:7px 2px; text-align:center; justify-content:center; }
     .bottom-nav .nav-item svg{ width:19px; height:19px; }
   }
+
+  /* ---------------- coach ---------------- */
+  .coach-banner{ border-left:6px solid var(--btn); background:var(--surface); border:1px solid var(--line); border-left-width:6px; border-radius:var(--radius-m); padding:16px 20px; margin-bottom:16px; }
+  .coach-banner h3{ margin:0 0 6px; font-size:26px; }
+  .coach-banner p{ margin:0; color:var(--text-muted); font-size:14px; line-height:1.5; max-width:70ch; }
+  .coach-banner .warn{ color:var(--cat-legs); margin-top:8px; }
+  .coach-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; margin-bottom:16px; }
+  .coach-card{ background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--text-faint); border-radius:var(--radius-m); padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
+  .coach-card.tone-up{ border-top-color:#6FCF8E; }
+  .coach-card.tone-down{ border-top-color:var(--cat-legs); }
+  .coach-card.tone-care{ border-top-color:var(--danger); }
+  .coach-card.tone-new{ border-top-color:var(--cat-cardio); }
+  .coach-card.done{ opacity:.7; }
+  .cc-top{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .cc-name{ font:700 22px/1.1 var(--display); }
+  .cc-target{ color:var(--text-muted); font-size:13.5px; margin-top:3px; }
+  .cc-weight{ text-align:right; flex-shrink:0; }
+  .cc-weight b{ font:800 44px/0.9 var(--display); }
+  .cc-weight span{ font:600 16px var(--display); color:var(--text-muted); margin-left:4px; }
+  .cc-badge{ display:block; font:700 12.5px var(--display); letter-spacing:.06em; text-transform:uppercase; margin-top:4px; color:var(--text-muted); font-style:normal; }
+  .cc-badge.up{ color:#6FCF8E; } .cc-badge.down{ color:var(--cat-legs); } .cc-badge.care{ color:var(--danger); } .cc-badge.new{ color:var(--cat-cardio); }
+  .cc-reason{ margin:0; font-size:14px; line-height:1.55; }
+  .cc-last{ color:var(--text-faint); font-size:12.5px; }
+  .cc-aim{ font-size:13px; color:var(--text-muted); }
+  .cc-aim b{ color:var(--text); }
+  .cc-log{ border-top:1px solid var(--line); padding-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .cc-sets{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .cc-sets input{ width:54px; text-align:center; padding:8px 4px; }
+  .cc-sets input.w{ width:78px; }
+  .cc-sets label{ font-size:12px; color:var(--text-faint); }
+  .cc-flags{ display:flex; gap:14px; align-items:center; font-size:13px; color:var(--text-muted); flex-wrap:wrap; }
+  .cc-flags label{ display:flex; gap:6px; align-items:center; }
+  .cc-flags .btn{ margin-left:auto; }
+  .cc-logged{ font-size:13px; color:#6FCF8E; font-weight:600; }
+  .chip{ display:inline-block; font:700 12px var(--display); letter-spacing:.05em; text-transform:uppercase; padding:2px 7px; border-radius:2px; margin-left:6px; background:var(--surface-3); color:var(--text-muted); }
+  .chip.up{ background:#1F3A28; color:#6FCF8E; } .chip.down{ background:#4A2A12; color:var(--cat-legs); } .chip.flat{ background:#33301F; color:#E5D26B; }
+  .week-bars{ display:flex; gap:8px; align-items:flex-end; height:110px; }
+  .week-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:12px; color:var(--text-faint); gap:4px; }
+  .week-col i{ display:block; width:100%; max-width:34px; background:var(--text-faint); font-style:normal; }
+  .week-col i.hit{ background:var(--btn); }
+  .muscle-row{ display:grid; grid-template-columns:90px 1fr 70px; gap:10px; align-items:center; padding:6px 0; font-size:14px; }
+  .muscle-row .m{ text-transform:capitalize; font-weight:600; }
+  .muscle-row small{ color:var(--text-muted); text-align:right; }
+  .inj-form{ display:grid; grid-template-columns:150px 1fr auto; gap:6px; margin-top:10px; }
+  @media (max-width:560px){ .inj-form{ grid-template-columns:1fr; } .coach-cards{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -390,6 +435,11 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- COACH -->
+    <section class="tab-panel" id="tab-coach">
+      <div id="coachBody"><div class="empty-note">Loading your coach…</div></div>
     </section>
 
     <!-- PLAN -->
@@ -536,6 +586,7 @@ const CATEGORIES = [
 ];
 const TABS = [
   { key:'dashboard', label:'Dashboard', subtitle:'streak, weekly goal, recent sessions', icon:'grid' },
+  { key:'coach', label:'Coach', subtitle:'what to lift next, and why', icon:'bolt' },
   { key:'log', label:'Log', subtitle:'pick a day and log what you did', icon:'calendar' },
   { key:'plan', label:'Plan', subtitle:'the weekly checklist and your standing plan', icon:'check' },
   { key:'progress', label:'Progress', subtitle:'lift history, personal records, body weight', icon:'trend' },
@@ -555,6 +606,7 @@ const ICONS = {
   trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
   list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 000-2l2-1.5-2-3.4-2.3.9a7.5 7.5 0 00-1.8-1L14.8 3h-4l-.5 2.9a7.5 7.5 0 00-1.8 1l-2.3-.9-2 3.4L6.2 11a7.6 7.6 0 000 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.2.8 1.8 1l.5 2.9h4l.5-2.9a7.5 7.5 0 001.8-1l2.3.9 2-3.4-2-1.5z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'
 };
 
@@ -675,6 +727,7 @@ function setTab(key){
   if(key==='progress') renderProgressTab();
   if(key==='templates') renderTemplatesTab();
   if(key==='plan') renderPlanTab();
+  if(key==='coach') openCoachTab();
 }
 
 /* =================== calendar =================== */
@@ -1466,6 +1519,176 @@ function renderEverything(){
   resetTplForm();
   if(activeTab==='progress') renderProgressTab();
   if(activeTab==='templates') renderTemplatesTab();
+}
+
+/* =================== coach =================== */
+let coachData = null;
+let coachSession = null;
+const SESSION_CAT = { push:'push', pull:'pull', legs:'legs', upper:'push', lower:'legs' };
+const ACTION_BADGE = {
+  progress:['up','↑ Increase'], jump:['up','↑↑ Big jump'], hold:['','→ Hold'], reduce:['down','↓ Lighter'],
+  reset:['down','↓ Reset'], return:['down','↓ Ease back in'], reassess:['care','⚠ Reassess'], start:['new','New lift']
+};
+const STATUS_CHIP = { progressing:['up','Progressing'], plateau:['flat','Plateau'], declining:['down','Declining'], steady:['','Steady'], new:['','New'] };
+
+async function loadCoach(){
+  try{
+    const r = await fetch('/api/coach?today='+dateKey(today), { cache:'no-store' });
+    if(r.status === 401){ window.location.href = '/login'; return; }
+    if(!r.ok) throw new Error('coach failed');
+    coachData = await r.json();
+    if(!coachSession || !coachData.sessions[coachSession]) coachSession = coachData.next.key;
+  }catch(e){
+    document.getElementById('coachBody').innerHTML = '<div class="panel"><div class="empty-note">Couldn\'t load the coach. Check your connection and reopen this tab.</div></div>';
+    return false;
+  }
+  return true;
+}
+async function coachPost(body){
+  try{
+    const r = await fetch('/api/coach', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if(!r.ok){ showToast('Save failed. Try again.'); return false; }
+    return true;
+  }catch(e){ showToast('Save failed. Check your connection.'); return false; }
+}
+async function openCoachTab(){
+  if(!coachData) document.getElementById('coachBody').innerHTML = '<div class="empty-note">Loading your coach…</div>';
+  if(await loadCoach()) renderCoach();
+}
+function fmtN(n){ return String(Math.round(n*100)/100); }
+function coachLoggedToday(rec){
+  return getDay(dateKey(today)).exercises.find(e => e.exerciseId === rec.exerciseId || (e.name||'').trim().toLowerCase() === rec.name.toLowerCase());
+}
+function coachCardHTML(rec, idx, sessionKey){
+  const [tone, label] = ACTION_BADGE[rec.action] || ['', rec.action];
+  const logged = coachLoggedToday(rec);
+  const w = rec.weight;
+  const wHTML = w === null ? '<b>?</b>' : (w === 0 ? '<b>BW</b>' : `<b>${fmtN(w)}</b><span>${rec.unit}</span>`);
+  const last = rec.last ? `Last: ${shortDate(rec.last.date)} · ${escapeHTML(rec.last.reps.join(', ') || 'no reps')} @ ${rec.last.weight === 0 ? 'bodyweight' : fmtN(rec.last.weight)+' '+rec.unit} · ${rec.last.daysAgo === 0 ? 'today' : rec.last.daysAgo+'d ago'}` : 'First time logging this lift';
+  const aim = rec.aim ? `<div class="cc-aim">Try for <b>${rec.aim.join(' · ')}</b> reps</div>` : '';
+  const inputs = Array.from({length: rec.sets}, (_,i) => `<input type="number" inputmode="numeric" min="0" max="100" data-set="${i}" placeholder="${rec.aim ? rec.aim[i] : rec.repMax}" aria-label="Set ${i+1} reps">`).join('');
+  return `<div class="coach-card tone-${tone||'hold'} ${logged?'done':''}" data-idx="${idx}">
+    <div class="cc-top">
+      <div><div class="cc-name">${escapeHTML(rec.name)}</div><div class="cc-target">${escapeHTML(rec.target)}</div></div>
+      <div class="cc-weight">${wHTML}<em class="cc-badge ${tone}">${label}</em></div>
+    </div>
+    <p class="cc-reason"><strong>${escapeHTML(rec.headline)}.</strong> ${escapeHTML(rec.reason)}</p>
+    ${aim}
+    <div class="cc-last">${last}</div>
+    <div class="cc-log">
+      ${logged ? `<div class="cc-logged">✓ Logged today: ${escapeHTML([logged.reps, logged.weight].filter(Boolean).join(' @ '))}</div>` : ''}
+      <div class="cc-sets">
+        <label>Weight</label><input class="w" type="number" inputmode="decimal" step="0.5" min="0" data-weight value="${w === null ? '' : fmtN(w)}" aria-label="Weight used">
+        <label>Reps</label>${inputs}
+      </div>
+      <div class="cc-flags">
+        <label><input type="checkbox" data-pain> Pain</label>
+        <label><input type="checkbox" data-hard> Felt too hard</label>
+        <button class="btn btn-primary btn-small" data-log="${idx}">${logged ? 'Update' : 'Log it'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+async function coachLog(rec, card, sessionKey){
+  const wRaw = card.querySelector('[data-weight]').value;
+  if(wRaw === '' && !/bodyweight/.test(rec.equipment)){ showToast('Enter the weight you used'); return; }
+  const weight = wRaw === '' ? 0 : Number(wRaw);
+  const reps = [...card.querySelectorAll('[data-set]')].map(i => parseInt(i.value,10)).filter(n => n > 0);
+  if(!reps.length){ showToast('Enter the reps you did for each set'); return; }
+  const pain = card.querySelector('[data-pain]').checked;
+  const hard = card.querySelector('[data-hard]').checked;
+  const entry = {
+    name: rec.name, exerciseId: rec.exerciseId, session: sessionKey,
+    sets: String(reps.length), reps: reps.join(', '),
+    weight: weight > 0 ? `${fmtN(weight)} ${rec.unit}` : 'bodyweight',
+    setLog: reps.map(r => ({ reps:r, weight })),
+    pain: pain || undefined, feel: hard ? 'hard' : undefined,
+    coach: { weight: rec.weight, action: rec.action }
+  };
+  const k = dateKey(today);
+  const day = getDay(k);
+  const at = day.exercises.findIndex(e => e.exerciseId === rec.exerciseId);
+  if(at >= 0) day.exercises[at] = entry; else day.exercises.push(entry);
+  if(!day.category || day.category === 'rest') day.category = SESSION_CAT[sessionKey] || 'push';
+  workouts[k] = day;
+  await saveDay(k);
+  renderDashboard(); renderLogTab();
+  showToast(`${rec.name} logged`, 'happy');
+  if(await loadCoach()) renderCoach();
+}
+function sparkText(series, unit){
+  const ws = series.map(s => s.weight).filter(w => w !== null);
+  return ws.length ? ws.slice(-5).map(fmtN).join(' → ') + ' ' + unit : '';
+}
+function coachLiftList(list, unit, empty){
+  if(!list.length) return `<div class="empty-note">${empty}</div>`;
+  return list.map(l => `<div class="list-row"><div class="top"><span>${escapeHTML(l.name)}</span><span>${l.lastWeight === 0 ? 'BW' : fmtN(l.lastWeight)+' '+unit}</span></div><div class="sub">${escapeHTML(sparkText(l.series, unit))} · ${l.sessions} sessions</div></div>`).join('');
+}
+function renderCoach(){
+  const c = coachData; if(!c) return;
+  const d = c.dashboard, unit = c.unit;
+  const sess = c.sessions[coachSession];
+  const pills = Object.values(c.sessions).map(s => `<button type="button" class="pill ${s.key===coachSession?'active':''}" data-csess="${s.key}" style="${s.key===coachSession?'background:var(--text);':''}">${s.emoji} ${s.name}${s.key===c.next.key?' · next':''}</button>`).join('');
+  const why = c.next.source === 'schedule' ? `scheduled for ${shortDate(c.next.date)}` : (c.next.after ? `after your last session on ${shortDate(c.next.after)}` : 'first in your split');
+  const layoff = c.layoffDays >= 14 ? `<p class="warn">You haven't trained for ${c.layoffDays} days, so the coach has lowered your starting weights. They climb back quickly.</p>` : '';
+  const cons = d.consistency;
+  const maxW = Math.max(cons.goal, ...cons.weeks.map(w => w.sessions), 1);
+  const weekBars = cons.weeks.map(w => `<div class="week-col" title="Week of ${shortDate(w.start)}: ${w.sessions}">${w.sessions}<i class="${w.sessions >= cons.goal ? 'hit':''}" style="height:${Math.max(4, w.sessions/maxW*80)}px"></i><span>${shortDate(w.start).replace(/ \d+$/,'')} ${fromKey(w.start).getDate()}</span></div>`).join('');
+  const maxSets = Math.max(1, ...d.muscles.map(m => m.setsLast28/4));
+  const muscles = d.muscles.map(m => `<div class="muscle-row"><span class="m">${m.muscle}</span><div class="bar-track"><div class="bar-fill" style="width:${(m.setsLast28/4)/maxSets*100}%"></div></div><small>${m.weeklyAvg}/wk${m.daysSince === null ? ' · never' : m.daysSince > 10 ? ' · '+m.daysSince+'d ago' : ''}</small></div>`).join('');
+  const prs = d.prs.length ? d.prs.slice(0,12).map(p => `<div class="pr-row"><span class="exname">${escapeHTML(p.name)}${p.isNew?'<span class="new-pr-tag">NEW</span>':''}</span><span class="prval">${p.heaviest ? fmtN(p.heaviest.weight)+' '+unit+' × '+p.heaviest.reps : p.bestReps+' reps'}</span><span class="prdate">${p.heaviest ? shortDate(p.heaviest.date) : ''}</span></div>`).join('') : '<div class="empty-note">PRs show up after your first logged session.</div>';
+  const injuries = d.injuries.filter(i => i.active).map(i => `<div class="list-row"><div class="top"><span>${escapeHTML((c.areas.find(a=>a.key===i.area)||{}).label || i.area)}${i.note ? ' · '+escapeHTML(i.note) : ''}</span><span><button class="btn btn-ghost btn-small" data-resolve="${i.id}">Recovered</button> <button class="btn btn-danger-ghost btn-small" data-rminj="${i.id}">Remove</button></span></div><div class="sub">Flagged ${shortDate(i.since)}. Lifts that load this area are on hold.</div></div>`).join('') || '<div class="empty-note">No active injuries. Flag any pain here and the coach will stop progressing the lifts that use it.</div>';
+  const notes = d.notes.slice(0,5).map(n => `<div class="list-row"><div class="top"><span style="font-weight:400">${escapeHTML(n.text)}</span><button class="del" data-rmnote="${n.id}" style="background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:18px">×</button></div><div class="sub">${shortDate(n.date)}</div></div>`).join('');
+  const ft = d.coachFollowThrough ? `<p class="footnote">You've matched or beaten the coach's weight on ${d.coachFollowThrough.matchedOrBeat} of ${d.coachFollowThrough.logged} lifts you logged here.</p>` : '';
+
+  document.getElementById('coachBody').innerHTML = `
+    <div class="coach-banner">
+      <h3>${sess.emoji} ${sess.name} day ${coachSession===c.next.key ? '<span class="chip up">Up next</span>' : ''}</h3>
+      <p>${coachSession===c.next.key ? `Up next ${why}. ` : ''}Targets come from what you actually lifted last time: top of the rep range on every set earns more weight, missed reps hold or lower it, and time away eases you back in. Weights are in ${unit} (change under Settings).</p>
+      ${layoff}
+      <div class="pill-group" style="margin-top:12px">${pills}</div>
+    </div>
+    <div class="coach-cards">${sess.exercises.map((r,i) => coachCardHTML(r,i,coachSession)).join('')}</div>
+    ${c.others.length ? `<div class="panel"><h3>Other lifts you log <small>generic 3 × 8–12 target</small></h3><div class="coach-cards" style="margin:0">${c.others.map((r,i) => coachCardHTML(r, 100+i, 'other')).join('')}</div></div>` : ''}
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><h3>Personal records</h3>${prs}${ft}</div>
+      <div class="panel"><h3>Consistency <small>${cons.goal} sessions a week goal · ${cons.adherence28}% last 4 weeks</small></h3>
+        <div class="week-bars">${weekBars}</div>
+        <p class="footnote">${cons.daysSinceLast === null ? 'No sessions logged yet.' : cons.daysSinceLast === 0 ? 'You trained today.' : cons.daysSinceLast+' day'+(cons.daysSinceLast===1?'':'s')+' since your last session.'} ${cons.weekStreak ? cons.weekStreak+' week streak of hitting your goal.' : ''}</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><h3>Progressing</h3>${coachLiftList(d.progressing, unit, 'Nothing yet. Needs two or more sessions of a lift.')}</div>
+      <div class="panel"><h3>Plateau &amp; declining</h3>${coachLiftList(d.plateau.concat(d.declining), unit, 'No stalls. Nice.')}</div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel"><h3>Muscle groups <small>average sets per week, last 4 weeks</small></h3>${muscles}</div>
+      <div class="panel"><h3>Recovery &amp; injuries</h3>
+        ${injuries}
+        <div class="inj-form">
+          <select id="injArea">${c.areas.map(a => `<option value="${a.key}">${a.label}</option>`).join('')}</select>
+          <input type="text" id="injNote" maxlength="200" placeholder="What's going on? (optional)">
+          <button class="btn btn-ghost btn-small" id="injAdd">Flag it</button>
+        </div>
+        <h3 style="margin-top:22px">Notes</h3>
+        ${notes}
+        <div class="inj-form" style="grid-template-columns:1fr auto"><input type="text" id="noteText" maxlength="300" placeholder="Slept badly, shoulder tight, big week at work…"><button class="btn btn-ghost btn-small" id="noteAdd">Add</button></div>
+      </div>
+    </div>`;
+
+  const root = document.getElementById('coachBody');
+  root.querySelectorAll('[data-csess]').forEach(b => b.addEventListener('click', () => { coachSession = b.dataset.csess; renderCoach(); }));
+  root.querySelectorAll('[data-log]').forEach(b => b.addEventListener('click', () => {
+    const i = Number(b.dataset.log);
+    const rec = i >= 100 ? c.others[i-100] : sess.exercises[i];
+    coachLog(rec, b.closest('.coach-card'), i >= 100 ? 'other' : coachSession);
+  }));
+  const after = async (body) => { if(await coachPost(body) && await loadCoach()) renderCoach(); };
+  root.querySelectorAll('[data-resolve]').forEach(b => b.addEventListener('click', () => after({ action:'resolveInjury', id:b.dataset.resolve })));
+  root.querySelectorAll('[data-rminj]').forEach(b => b.addEventListener('click', () => after({ action:'removeInjury', id:b.dataset.rminj })));
+  root.querySelectorAll('[data-rmnote]').forEach(b => b.addEventListener('click', () => after({ action:'removeNote', id:b.dataset.rmnote })));
+  document.getElementById('injAdd').addEventListener('click', () => after({ action:'addInjury', area:document.getElementById('injArea').value, note:document.getElementById('injNote').value }));
+  document.getElementById('noteAdd').addEventListener('click', () => { const t = document.getElementById('noteText').value.trim(); if(t) after({ action:'addNote', text:t }); });
 }
 
 /* =================== init =================== */
